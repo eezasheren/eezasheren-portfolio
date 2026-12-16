@@ -58,7 +58,7 @@ export default async function gate(request) {
 }
 
 // Everything is locked except the logo (used on this page) and the Ball project.
-export const config = { path: "/*", excludedPath: ["/logo.png", "/ball", "/ball/*"] };
+export const config = { path: "/*", excludedPath: ["/logo.png", "/logo-small.png", "/ball", "/ball/*"] };
 
 const page = (message) => `<!DOCTYPE html>
 <html lang="en">
@@ -91,7 +91,7 @@ const page = (message) => `<!DOCTYPE html>
   }
   .mark::before {
     content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, var(--teal) 0 30.2%, var(--coral) 30.2% 49.8%, var(--lavender) 49.8% 78.5%, var(--ink) 78.5%);
+    background: linear-gradient(90deg, var(--teal) 0 30.2%, var(--coral) 30.2% 49.8%, var(--lavender) 49.8% 78.7%, var(--ink) 78.7%);
     animation: load 9s cubic-bezier(.6,0,.2,1) infinite;
   }
   @keyframes load {
@@ -121,9 +121,20 @@ const page = (message) => `<!DOCTYPE html>
   button:hover { background: var(--teal); }
   :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
   .msg { min-height: 1.55em; margin-top: 8px; font-size: 15px; color: var(--error); }
-  @media (max-width: 760px) {
+  @media (max-width: 1000px) { .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; } }
+  /* Phones: one column, full-width box and button */
+  @media (max-width: 620px) {
+    body { gap: 40px; }
+    .mark { -webkit-mask-image: url(/logo-small.png); mask-image: url(/logo-small.png); }
     .foot { grid-template-columns: minmax(0, 1fr); }
-    .mark { margin: auto 0; }
+    .row { flex-direction: column; }
+    input { flex: none; width: 100%; }
+  }
+  /* Phones held sideways: smaller logo so the password box stays on screen */
+  @media (max-height: 480px) and (min-width: 621px) {
+    body { gap: 20px; padding-block: 20px; font-size: 16px; line-height: 1.45; }
+    .mark { width: min(100%, 190vh); margin: auto 0; }
+    h1 { font-size: 28px; margin-bottom: 8px; }
   }
   @media (prefers-reduced-motion: reduce) { .mark::before { animation: none; clip-path: inset(0 24% 0 0); } }
 </style>
