@@ -1,0 +1,6 @@
+:HL["/wedding-guestbook/_next/static/chunks/3wxzftm83j1rk.css","style"]
+:HL["/wedding-guestbook/_next/static/media/ccec9650a2860370-s.p.1n39pr48h_zbv.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/wedding-guestbook/_next/static/media/d8aeca813a9ab546-s.p.18rizl4rsrl42.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+2:[["children",{"s":"__PAGE__","h":160}]]
+1:[["children",{"s":"me","h":96,"c":"$Q2"}]]
+0:{"b":"nt4H-JVXGxjvccR5Rewxe","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
