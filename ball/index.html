@@ -130,6 +130,13 @@
   }
   .dropper button.drop .arrow { font-size: 18px; line-height: 1; }
   .dock button.mute.off .g { opacity: 0.45; text-decoration: line-through; }
+  /* Inside another page (?embed): a smaller dock */
+  .embed .dock { padding: 5px; border-radius: 22px; bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .embed .dock button { width: 54px; height: 48px; border-radius: 17px; }
+  .embed .dock button.mute { width: 44px; }
+  .embed .dock .g { font-size: 19px; }
+  .embed .dock .l { font-size: 9px; }
+  .embed #hint { top: 16px; font-size: 12px; }
 </style>
 </head>
 <body>
@@ -203,6 +210,16 @@ let live = SETTINGS;
 // Let the text be swapped from the address bar: index.html?text=hello%20world
 const fromUrl = new URLSearchParams(location.search).get('text');
 if (fromUrl) SETTINGS.text = fromUrl.endsWith(' ') ? fromUrl : fromUrl + ' · ';
+
+// Shown inside another page (index.html?embed, used on the portfolio's password page): the portfolio's own
+// wine and plum colours instead of the bright set, and a smaller dock so it fits a narrow frame.
+if (new URLSearchParams(location.search).has('embed')) {
+  SETTINGS.backgrounds = ['#3A1620', '#2C142C', '#6B2F45', '#8A4B52', '#24182B', '#9A5458', '#4A2338', '#7A3A2E'];
+  document.documentElement.classList.add('embed');
+  document.documentElement.style.background = SETTINGS.backgrounds[0];
+  document.documentElement.style.setProperty('--bg', SETTINGS.backgrounds[0]);
+  document.body.style.background = SETTINGS.backgrounds[0];
+}
 
 /* ============================================================
    Shared bits: canvas, colours, sound, buzz, ripples, text

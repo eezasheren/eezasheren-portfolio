@@ -14,8 +14,7 @@
             '<div class="foot-col"><p class="foot-col-label">Navigate</p><ul>' +
               '<li><a href="index.html#work">Work</a></li>' +
               '<li><a href="about.html">About</a></li>' +
-              '<li><a href="index.html#method">Experience</a></li>' +
-              '<li><a href="index.html#blog">Blog</a></li>' +
+              '<li><a href="playground.html">Playground</a></li>' +
             '</ul></div>' +
             '<div class="foot-col"><p class="foot-col-label">Connect</p><ul>' +
               '<li><a href="https://www.linkedin.com/in/eeza" target="_blank" rel="noopener">LinkedIn</a></li>' +

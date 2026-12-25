@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Eez Plays — Eeza Sheren</title>
+  <meta name="description" content="Eez Plays: games, toys and UX experiments by Eeza Sheren, made for the fun of it." />
+  <meta name="theme-color" content="#020a0b" />
+  <link rel="icon" type="image/png" href="favicon.png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&display=swap" rel="stylesheet" />
+  <!--
+    EEZ PLAYS — the playground. Deliberately not part of the portfolio's design system: its own font,
+    colours and behaviour, all in this one file.
+
+    How the page works
+    · It is one fixed screen with one background. The page itself never scrolls.
+    · Scrolling (wheel, swipe, arrow keys) sends the big title up and out, and the projects rise in its
+      place as small thumbnails over the same background. A project's name shows under its thumbnail on
+      mouse-over (always, on touch screens). If there are more projects than fit, scrolling on moves them.
+    · The mouse or a finger shifts and scatters the picture's pixels where it passes. The letters themselves stay still.
+    · Without JavaScript it falls back to an ordinary scrolling page.
+
+    To add a project: copy one <li class="tile"> in the list below, change the link, picture and name,
+    and update the count in the place marked "COUNT".
+
+    To recolour: change the three --bg-* values.
+  -->
+  <style>
+    :root {
+      --bg-base: #020a0b;      /* darkest part of the background: near-black */
+      --bg-mid: #14383b;       /* the deep teal the light passes through */
+      --bg-light: #b4bcba;     /* the pale grey of the moving light */
+      --text: #ffffff;
+      --edge: 16px;            /* gap between content and the screen edge */
+      --bar: 64px;             /* height of the top row, which always stays in view */
+      --fade: 64px;            /* projects fade out over this distance before they reach the bottom row */
+      --font: 'Archivo', 'Helvetica Neue', Arial, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg-base); -webkit-text-size-adjust: 100%; }
+    body { margin: 0; font-family: var(--font); color: var(--text); background: var(--bg-base); -webkit-font-smoothing: antialiased; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; letter-spacing: inherit; text-transform: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+    .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+    /* ─── Background: a slow, grainy moving light (drawn by the script; the gradient is the fallback) ─── */
+    .bg { position: fixed; inset: 0; z-index: 0; background:
+      radial-gradient(90% 60% at 62% 44%, var(--bg-light) 0%, var(--bg-mid) 34%, transparent 70%), var(--bg-base); }
+    .bg canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+    /* ─── Small uppercase labels ─── */
+    .label { font-size: 11px; line-height: 1.15; font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; }
+
+    /* ─── The one screen ─── */
+    .hero { position: relative; z-index: 1; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+    .top { height: var(--bar); flex: none; display: grid; grid-template-columns: 2fr 4fr 4fr auto; column-gap: 16px; align-items: start; padding: 14px var(--edge) 0; }
+    .top a:hover, .foot button:hover { opacity: 0.7; }
+    .hero .label { text-shadow: 0 0 14px rgba(2,10,11,0.6); }
+    .hero-mid { flex: 1; display: flex; align-items: center; padding: 0 var(--edge); min-height: 0; }
+    .title { margin: 0; display: inline-block; white-space: nowrap; font-weight: 800; font-size: 16.4vw; line-height: 0.82; letter-spacing: -0.02em; text-transform: uppercase; }
+    .title .ln { display: inline-block; }
+    .title.stack .ln { display: block; }
+    .foot { flex: none; display: flex; justify-content: space-between; align-items: flex-end; padding: 0 var(--edge) calc(14px + env(safe-area-inset-bottom, 0px)); }
+
+    /* Letters that move away from the pointer */
+    [data-repel] .w { display: inline-block; white-space: nowrap; }
+    [data-repel] .ch { display: inline-block; will-change: transform; }
+    .title .bl { display: inline-block; width: 0; height: 0; }   /* marks the baseline of each line for the drawn title */
+    /* When the script draws the grainy title itself, the real one stays in place but unseen. */
+    html.gltext .title .ch { color: transparent; }
+
+    /* ─── The projects: small thumbnails over the same background ─── */
+    .sheet { position: relative; z-index: 2; color: var(--text); }
+    .sheet-inner { display: flex; align-items: center; justify-content: center; padding: 40px var(--edge) calc(40px + var(--bar)); }
+    .tiles { list-style: none; margin: 0; padding: 0; width: 100%; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 16px; }
+    .tile { width: clamp(104px, 13vw, 190px); }
+    .tile > a, .tile > div { display: block; }
+    .thumb { display: block; position: relative; aspect-ratio: 3 / 4; overflow: hidden; background: #06090a; transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+    .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .tile:hover .thumb, .tile:focus-within .thumb { transform: scale(1.05); }
+
+    /* ─── Old TV, on mouse-over: the picture switches on from a bright line, then plays with scan lines,
+           snow, a rolling band, a red ghost and the odd jump. All CSS; nothing to maintain per project. ─── */
+    .tv { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0; transition: opacity 0.2s;
+      background:
+        radial-gradient(120% 95% at 50% 50%, transparent 55%, rgba(0,0,0,0.6) 100%),                 /* dark corners of the tube */
+        repeating-linear-gradient(to bottom, rgba(0,0,0,0.36) 0 1px, transparent 1px 3px); }            /* scan lines */
+    .tv::before { content: ""; position: absolute; inset: -40px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.95' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 7 0 0 0 -3.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); background-size: 120px 120px; opacity: 0.3; }   /* snow */
+    .tv::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 26%; transform: translateY(-120%);             /* rolling band */
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,0.18) 45%, rgba(255,255,255,0.05) 58%, transparent); }
+    .thumb.pic::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0;                    /* red ghost */
+      background: linear-gradient(#ff0033, #ff0033), var(--img) center / cover no-repeat; background-blend-mode: multiply; mix-blend-mode: lighten; transform: translateX(3px); }
+    .tile:hover .tv, .tile:focus-within .tv { opacity: 1; }
+    .tile:hover .tv::before, .tile:focus-within .tv::before { animation: tv-snow 0.36s steps(1) infinite; }
+    .tile:hover .tv::after, .tile:focus-within .tv::after { animation: tv-roll 2.8s linear infinite; }
+    .tile:hover .thumb img, .tile:focus-within .thumb img { animation: tv-on 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both, tv-jump 3.4s steps(1) 0.5s infinite; }
+    .tile:hover .thumb.pic::before, .tile:focus-within .thumb.pic::before { animation: tv-ghost 3.4s steps(1) 0.45s infinite; }
+    .soon .tv::before { opacity: 0.62; }                                             /* no signal yet: mostly snow */
+    @keyframes tv-on {
+      0% { transform: scale(0.35, 0.006); filter: brightness(7); }
+      32% { transform: scale(1, 0.006); filter: brightness(7); }
+      68% { transform: scale(1, 1.04); filter: brightness(1.9) contrast(1.2); }
+      100% { transform: none; filter: brightness(1.06) contrast(1.15) saturate(1.25); }
+    }
+    @keyframes tv-snow { 0% { transform: translate(0, 0); } 25% { transform: translate(-17px, 11px); } 50% { transform: translate(9px, -23px); } 75% { transform: translate(-29px, -7px); } }
+    @keyframes tv-roll { from { transform: translateY(-120%); } to { transform: translateY(420%); } }
+    @keyframes tv-jump {
+      0%, 9%, 45%, 74%, 100% { transform: none; }
+      7% { transform: translateX(3px) skewX(1.4deg); }
+      41% { transform: translateX(-2px); } 43% { transform: translateY(3px) scaleY(1.02); }
+      72% { transform: translateX(4px) skewX(-1deg); }
+    }
+    @keyframes tv-ghost { 0%, 9%, 45%, 74%, 100% { opacity: 0.38; transform: translateX(3px); } 7%, 43%, 72% { opacity: 0.75; transform: translateX(7px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .tile:hover .tv::before, .tile:hover .tv::after, .tile:hover .thumb img, .tile:hover .thumb.pic::before,
+      .tile:focus-within .tv::before, .tile:focus-within .tv::after, .tile:focus-within .thumb img, .tile:focus-within .thumb.pic::before { animation: none; }
+    }
+
+    /* The name: hidden until the mouse is over the thumbnail (or it has keyboard focus) */
+    .tile-cap { display: block; margin-top: 9px; min-height: 2.3em; opacity: 0; transform: translateY(-4px); transition: opacity 0.25s, transform 0.25s; text-shadow: 0 0 14px rgba(2,10,11,0.7); }
+    .tile:hover .tile-cap, .tile:focus-within .tile-cap { opacity: 1; transform: none; }
+    @media (hover: none) { .tile-cap { opacity: 1; transform: none; } }      /* touch screens have no mouse-over */
+    /* A project that has no link yet */
+    .soon .thumb { background: rgba(2,10,11,0.55); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.34); display: flex; align-items: center; justify-content: center; }
+    .soon .thumb > span:first-child { font-size: 11px; font-weight: 700; letter-spacing: 0.01em; text-transform: uppercase; color: rgba(255,255,255,0.75); }
+
+    @media (max-width: 760px) {
+      :root { --bar: 54px; --fade: 112px; }
+      .top { grid-template-columns: 1fr auto; padding-top: 12px; }
+      .top .t-name { display: none; }
+      .top .t-tag { position: absolute; left: var(--edge); bottom: calc(52px + env(safe-area-inset-bottom, 0px)); }
+      .hero-mid { align-items: center; }
+      .tiles { gap: 14px 12px; }
+      .tile { width: calc((100% - 24px) / 3); }
+    }
+
+    /* ─── With JavaScript: one fixed screen, the script moves everything ─── */
+    html.js, html.js body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+    html.js body { position: fixed; inset: 0; touch-action: none; }
+    html.js .hero { position: absolute; inset: 0; min-height: 0; -webkit-user-select: none; user-select: none; }
+    html.js .sheet { position: absolute; left: 0; right: 0; top: var(--bar); height: calc(100% - var(--bar)); overflow: hidden; pointer-events: none;
+      -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 36px, #000 calc(100% - var(--fade) - 40px), transparent calc(100% - var(--fade) + 8px));
+              mask-image: linear-gradient(to bottom, transparent 0, #000 36px, #000 calc(100% - var(--fade) - 40px), transparent calc(100% - var(--fade) + 8px)); }
+    html.js .sheet-inner { min-height: 100%; transform: translate3d(0, 100vh, 0); will-change: transform; }
+    html.js .tile { pointer-events: auto; }
+    html.js .hero-mid { will-change: transform; }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true"><canvas id="bg"></canvas></div>
+
+  <main>
+    <section class="hero" id="hero" aria-label="Eez Plays">
+      <div class="top label">
+        <a href="index.html">Eeza Sheren</a>
+        <span class="t-name">Playground</span>
+        <p class="t-tag" style="margin:0">Games, toys and UX experiments, <br>made for the fun of it.</p>
+        <a href="index.html">Back to portfolio</a>
+      </div>
+
+      <div class="hero-mid" id="heroMid">
+        <h1 class="title" id="title" data-repel><span class="ln">Eez</span> <span class="ln">Plays</span></h1>
+      </div>
+
+      <div class="foot label" id="heroFoot">
+        <button type="button" id="openShelf">(Scroll)</button>
+        <!-- COUNT -->
+        <span>/ 04 Experiments</span>
+      </div>
+    </section>
+
+    <section class="sheet" id="sheet" aria-label="Experiments">
+      <div class="sheet-inner" id="sheetInner">
+        <ul class="tiles">
+          <li class="tile">
+            <a href="ball/">
+              <span class="thumb pic" style="--img:url(images/play/fidget-ball-portrait.jpg)"><img src="images/play/fidget-ball-portrait.jpg" alt="A white fidget spinner made of the words spin, touch and play, on a bright blue screen" width="675" height="900" decoding="async"><span class="tv" aria-hidden="true"></span></span>
+              <span class="tile-cap label">Fidget Ball</span>
+            </a>
+          </li>
+          <li class="tile">
+            <a href="3d-studio.html">
+              <span class="thumb pic" style="--img:url(images/play/3d-studio-portrait.jpg)"><img src="images/play/3d-studio-portrait.jpg" alt="A grid of sixteen colourful 3D shapes: a star, a heart, a ring, a cursor and more" width="675" height="900" decoding="async"><span class="tv" aria-hidden="true"></span></span>
+              <span class="tile-cap label">3D Studio</span>
+            </a>
+          </li>
+          <!-- No link yet. When there is one: change <div> to <a href="…">, swap the "Soon" span for an <img>
+               (a portrait picture, 3 wide by 4 tall), add class "pic" and style="--img:url(the same picture)" to the
+               thumb as on the two above, and remove class="soon". -->
+          <li class="tile soon">
+            <div>
+              <span class="thumb"><span>Soon</span><span class="tv" aria-hidden="true"></span></span>
+              <span class="tile-cap label">Maju Forest</span>
+            </div>
+          </li>
+          <li class="tile soon">
+            <div>
+              <span class="thumb"><span>Soon</span><span class="tv" aria-hidden="true"></span></span>
+              <span class="tile-cap label">Photobooth</span>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var root = document.documentElement;
+    root.classList.add('js');
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var hero = document.getElementById('hero'), heroMid = document.getElementById('heroMid'), heroFoot = document.getElementById('heroFoot');
+    var title = document.getElementById('title'), sheet = document.getElementById('sheet'), inner = document.getElementById('sheetInner');
+    function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+    /* ─────────── 1. The title is split into letters, so the script can draw each one ─────────── */
+    var groups = [];
+    Array.prototype.forEach.call(document.querySelectorAll('[data-repel]'), function (el) {
+      var full = el.textContent.replace(/\s+/g, ' ').trim();
+      var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], letters = [];
+      while (walker.nextNode()) nodes.push(walker.currentNode);
+      nodes.forEach(function (node) {
+        var frag = document.createDocumentFragment();
+        node.nodeValue.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+          var w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+          Array.from(part).forEach(function (c) {
+            var s = document.createElement('span'); s.className = 'ch'; s.textContent = c; w.appendChild(s);
+            letters.push({ el: s, ox: 0, oy: 0, x: 0, y: 0, vx: 0, vy: 0 });
+          });
+          frag.appendChild(w);
+        });
+        node.parentNode.replaceChild(frag, node);
+      });
+      /* Screen readers get the whole phrase once, not letter by letter. */
+      var sr = document.createElement('span'); sr.className = 'sr'; sr.textContent = full; el.insertBefore(sr, el.firstChild);
+      groups.push({ el: el, letters: letters, R: 120, push: 60, awake: false });
+    });
+    var titleGroup = null;
+    groups.forEach(function (g) { if (g.el === title) titleGroup = g; });
+    Array.prototype.forEach.call(title.querySelectorAll('.ln'), function (ln) { var b = document.createElement('span'); b.className = 'bl'; b.setAttribute('aria-hidden', 'true'); ln.appendChild(b); });
+    var textDirty = true;
+
+    function measureLetters() {
+      groups.forEach(function (g) {
+        g.letters.forEach(function (l) { l.el.style.transform = ''; l.x = l.y = l.vx = l.vy = 0; });
+        var r = g.el.getBoundingClientRect(), fs = parseFloat(getComputedStyle(g.el).fontSize) || 16;
+        g.R = clamp(fs * 0.95, 70, 280);          /* how close the pointer has to be */
+        g.push = 0;                                      /* letters stay put: only the picture's pixels move (set above 0 to push letters again) */
+        g.letters.forEach(function (l) {
+          var b = l.el.getBoundingClientRect();
+          l.ox = b.left + b.width / 2 - r.left; l.oy = b.top + b.height / 2 - r.top; l.w = b.width;
+          if (g === titleGroup) { var ln = l.el.closest('.ln'), bl = ln && ln.querySelector('.bl'); l.by = (bl ? bl.getBoundingClientRect().bottom : b.bottom) - r.top; }
+        });
+        g.awake = false;
+      });
+      textDirty = true;
+    }
+
+    var ptr = { on: false, x: -9999, y: -9999 };
+    var K = 0.11, D = 0.74;                       /* spring pull and damping: a little overshoot, then settle */
+    function stepLetters() {
+      for (var i = 0; i < groups.length; i++) {
+        var g = groups[i], r = null, near = false;
+        if (ptr.on && !reduce) {
+          r = g.el.getBoundingClientRect();
+          near = ptr.x > r.left - g.R && ptr.x < r.right + g.R && ptr.y > r.top - g.R && ptr.y < r.bottom + g.R;
+        }
+        if (!near && !g.awake) continue;
+        if (!r) r = g.el.getBoundingClientRect();
+        var moving = false;
+        for (var j = 0; j < g.letters.length; j++) {
+          var l = g.letters[j], tx = 0, ty = 0;
+          if (near) {
+            var dx = r.left + l.ox - ptr.x, dy = r.top + l.oy - ptr.y, d = Math.sqrt(dx * dx + dy * dy);
+            if (d < g.R) {
+              if (d < 0.001) { dx = 0; dy = -1; d = 1; }
+              var f = 1 - d / g.R; f = f * f * g.push;
+              tx = dx / d * f; ty = dy / d * f;
+            }
+          }
+          l.vx = (l.vx + (tx - l.x) * K) * D; l.vy = (l.vy + (ty - l.y) * K) * D;
+          l.x += l.vx; l.y += l.vy;
+          if (Math.abs(l.x) + Math.abs(l.y) + Math.abs(l.vx) + Math.abs(l.vy) > 0.06) {
+            moving = true;
+            l.el.style.transform = 'translate(' + l.x.toFixed(2) + 'px,' + l.y.toFixed(2) + 'px) rotate(' + clamp(l.x * 0.12, -16, 16).toFixed(2) + 'deg)';
+          } else if (l.x || l.y) { l.x = l.y = l.vx = l.vy = 0; l.el.style.transform = ''; }
+        }
+        if (g === titleGroup && (moving || g.awake)) textDirty = true;
+        g.awake = moving;
+      }
+    }
+
+    /* ─────────── 2. The title always fills the width ─────────── */
+    function fitTitle() {
+      var edge = parseFloat(getComputedStyle(root).getPropertyValue('--edge')) || 16;
+      var stack = window.innerWidth / window.innerHeight < 0.9;      /* tall screens: two lines */
+      title.classList.toggle('stack', stack);
+      title.style.fontSize = '100px';
+      var w = title.getBoundingClientRect().width || 1;
+      var fs = 100 * (window.innerWidth - edge * 2) / w;
+      var room = (window.innerHeight - 200) / ((stack ? 2 : 1) * 0.82);
+      title.style.fontSize = Math.max(40, Math.min(fs, room)).toFixed(1) + 'px';
+    }
+
+    /* ─────────── 3. Scrolling sends the title up and brings the projects in (the page itself never scrolls) ─────────── */
+    var S = 0, T = 0, travel = 0, extra = 0, maxS = 0, lastDir = 1, snapTimer = 0, textAlpha = 1;
+    function layout() {
+      var bar = parseFloat(getComputedStyle(root).getPropertyValue('--bar')) || 64;
+      travel = Math.max(1, window.innerHeight - bar);
+      sheet.style.height = travel + 'px';
+      extra = Math.max(0, inner.scrollHeight - travel);
+      maxS = travel + extra;
+      T = clamp(T, 0, maxS); S = clamp(S, 0, maxS);
+      fitTitle(); apply(); measureLetters();
+    }
+    var openBtn = document.getElementById('openShelf'), isOpen = null;
+    function apply() {
+      var up = Math.min(S, travel);
+      heroMid.style.transform = 'translate3d(0,' + (-up).toFixed(2) + 'px,0)';          /* only the title leaves */
+      inner.style.transform = 'translate3d(0,' + (travel - S).toFixed(2) + 'px,0)';     /* the projects follow it up */
+      var open = up > travel * 0.5;
+      if (open !== isOpen) { isOpen = open; openBtn.textContent = open ? '(Back)' : '(Scroll)'; }
+      textDirty = true;
+    }
+    function go(v) { T = clamp(v, 0, maxS); }
+    /* After a pause part-way, finish the move in the direction the person was going. */
+    function settle() {
+      clearTimeout(snapTimer);
+      snapTimer = setTimeout(function () {
+        if (T > 0 && T < travel) go(lastDir > 0 ? (T > travel * 0.12 ? travel : 0) : (T < travel * 0.88 ? 0 : travel));
+      }, 140);
+    }
+    function scrollBy(d) { if (d) lastDir = d > 0 ? 1 : -1; go(T + d); settle(); }
+
+    window.addEventListener('wheel', function (e) {
+      if (e.ctrlKey) return;                      /* pinch-zoom on trackpads */
+      e.preventDefault();
+      var d = e.deltaMode === 1 ? e.deltaY * 32 : e.deltaMode === 2 ? e.deltaY * window.innerHeight : e.deltaY;
+      scrollBy(d);
+    }, { passive: false });
+
+    window.addEventListener('keydown', function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var tag = (e.target && e.target.tagName) || '', page = window.innerHeight * 0.85, k = e.key;
+      if (k === 'ArrowDown') scrollBy(90);
+      else if (k === 'ArrowUp') scrollBy(-90);
+      else if (k === 'PageDown' || (k === ' ' && !e.shiftKey && tag !== 'BUTTON' && tag !== 'A')) scrollBy(page);
+      else if (k === 'PageUp' || (k === ' ' && e.shiftKey && tag !== 'BUTTON' && tag !== 'A')) scrollBy(-page);
+      else if (k === 'Home') { lastDir = -1; go(0); }
+      else if (k === 'End') { lastDir = 1; go(maxS); }
+      else if (k === 'Escape' && T > 0) { lastDir = -1; go(0); }
+      else return;
+      e.preventDefault();
+    });
+
+    openBtn.addEventListener('click', function () { if (T > travel * 0.5) { lastDir = -1; go(0); } else { lastDir = 1; go(travel); } });
+
+    /* Keyboard focus on a project brings it into view. */
+    sheet.addEventListener('focusin', function (e) {
+      var el = e.target.closest ? (e.target.closest('.tile') || e.target) : e.target;
+      var top = el.getBoundingClientRect().top - inner.getBoundingClientRect().top, bottom = top + el.offsetHeight;
+      var v = Math.max(0, T - travel);
+      if (top < v) v = top - 16; else if (bottom > v + travel) v = bottom - travel + 16;
+      lastDir = 1; go(travel + clamp(v, 0, extra));
+    });
+    /* The browser must never scroll anything itself. */
+    sheet.addEventListener('scroll', function () { sheet.scrollTop = 0; sheet.scrollLeft = 0; });
+    window.addEventListener('scroll', function () { if (window.scrollX || window.scrollY) window.scrollTo(0, 0); });
+
+    /* Pointer: the mouse only moves letters. A finger moves letters too, and an up-or-down swipe scrolls. */
+    var touch = null, dragged = false;
+    window.addEventListener('pointerdown', function (e) {
+      ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true; dragged = false;
+      if (e.pointerType !== 'mouse') touch = { id: e.pointerId, x: e.clientX, y: e.clientY, s: T, mode: '', ly: e.clientY, lt: e.timeStamp, v: 0 };
+    });
+    window.addEventListener('pointermove', function (e) {
+      ptr.x = e.clientX; ptr.y = e.clientY; ptr.on = true;
+      if (!touch || e.pointerId !== touch.id) return;
+      var dx = e.clientX - touch.x, dy = e.clientY - touch.y;
+      if (!touch.mode && Math.abs(dx) + Math.abs(dy) > 10) { touch.mode = Math.abs(dy) > Math.abs(dx) * 1.2 ? 'scroll' : 'play'; dragged = true; }
+      if (touch.mode === 'scroll') {
+        var dt = Math.max(1, e.timeStamp - touch.lt);
+        touch.v = (touch.ly - e.clientY) / dt; touch.ly = e.clientY; touch.lt = e.timeStamp;
+        if (dy) lastDir = dy < 0 ? 1 : -1;
+        go(touch.s - dy * 1.25); S += (T - S) * 0.6;
+      }
+    }, { passive: true });
+    function endTouch(e) {
+      if (e.pointerType !== 'mouse') ptr.on = false;
+      if (!touch || e.pointerId !== touch.id) return;
+      if (touch.mode === 'scroll') {
+        if (Math.abs(touch.v) > 0.35) lastDir = touch.v > 0 ? 1 : -1;
+        if (T >= travel || T <= 0) go(T + touch.v * 260);          /* a flick carries on a little */
+        settle();
+      }
+      touch = null;
+    }
+    window.addEventListener('pointerup', endTouch);
+    window.addEventListener('pointercancel', endTouch);
+    document.addEventListener('mouseleave', function () { ptr.on = false; });
+    window.addEventListener('blur', function () { ptr.on = false; });
+    /* A swipe that happens to end on a project must not open it. */
+    document.addEventListener('click', function (e) { if (dragged) { e.preventDefault(); e.stopPropagation(); dragged = false; } }, true);
+
+    /* ─────────── 4. Background: grainy moving light, the drawn title, and the pointer's smear ───────────
+       Everything in the picture is drawn by one small shader:
+       · big slow shapes of pale light on near-black, with fine grain and a faint woven mesh
+       · the title, speckled at its edges
+       · where the mouse or a finger has just passed, pixels of the light and of the letters shift and scatter, then settle */
+    var canvas = document.getElementById('bg'), gl = null, uni = {}, bgReady = false;
+    var tex = null, tcan = null, tctx = null, textOn = false;
+    var trailTex = null, trcan = null, trctx = null, trailLive = false, trailLast = 0, trailTick = 0, trailPrev = 0, lastPX = null, lastPY = null;
+    function hex(v) { v = v.trim().replace('#', ''); if (v.length === 3) v = v.replace(/(.)/g, '$1$1'); var n = parseInt(v, 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; }
+    function initBg() {
+      try { gl = canvas.getContext('webgl', { antialias: false, alpha: false }); } catch (err) { gl = null; }
+      if (!gl) { canvas.style.display = 'none'; return; }
+      var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+      var fs = [
+        'precision highp float;',
+        'uniform vec2 uRes;uniform float uTime;uniform float uDpr;uniform vec3 uBase;uniform vec3 uMid;uniform vec3 uLight;',
+        'uniform sampler2D uText;uniform sampler2D uTrail;uniform float uTextA;',
+        'float hash(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}',
+        'float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);',
+        ' return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}',
+        'void main(){',
+        ' vec2 fc=gl_FragCoord.xy;vec2 uv=fc/uRes;',
+        ' vec2 p=(fc-.5*uRes)/uRes.y;float t=uTime*.07;',
+        /* where the pointer has just passed, single pixels are carried along its path, each by its own amount,
+           then slide back as the wake fades */
+        ' vec4 t4=texture2D(uTrail,uv);float tr=smoothstep(.04,.62,t4.a);',
+        ' vec2 dir=(t4.rg-.5)*2.;dir.y=-dir.y;',
+        ' float r1=hash(fc+17.),r2=hash(fc.yx+41.);',
+        ' vec2 disp=(dir*(10.+64.*r1*r1)+(vec2(r2,hash(fc+73.))-.5)*10.)*tr*uDpr;',
+        ' p-=disp/uRes.y;',
+        /* big, slow shapes of light */
+        ' vec2 w=p*3.3+vec2(noise(p*1.3+vec2(3.1,t))-.5,noise(p*1.3+vec2(8.2,-t*.8))-.5)*.9;',
+        ' float f=sin(w.x*1.1+t*1.3+1.6*sin(w.y*.9-t))+sin(w.y*1.4-t*1.1+1.4*sin(w.x*.8+t*.7))+.5*sin((w.x-w.y)*.9+t*.5);',
+        ' float glow=smoothstep(-.55,.45,f);',
+        ' float band=smoothstep(.15,.95,f);',
+        ' vec3 col=mix(uBase,uMid,glow);',
+        ' col=mix(col,uLight,band);',
+        /* a faint woven mesh in the lit parts, then fine grain: one grain per screen pixel */
+        ' float mesh=sin(fc.x*3.14159/(1.75*uDpr))*sin(fc.y*3.14159/(1.75*uDpr));',
+        ' col*=1.-(.5-.5*mesh)*.34*glow*(1.-.45*band);',
+        ' float g=hash(fc+floor(uTime*14.)*7.31)-.5;',
+        ' col+=g*(.05+.30*band+.14*glow);',
+        /* the title: its letters stay in place; only their pixels are shifted, with speckled edges */
+        ' vec2 tuv=uv-disp/uRes;vec2 e=vec2(1.3)/uRes*uDpr;',
+        ' float a=(texture2D(uText,tuv).a*2.+texture2D(uText,tuv+vec2(e.x,0.)).a+texture2D(uText,tuv-vec2(e.x,0.)).a',
+        '  +texture2D(uText,tuv+vec2(0.,e.y)).a+texture2D(uText,tuv-vec2(0.,e.y)).a)/6.;',
+        ' float h2=hash(fc+floor(uTime*14.)*3.7+11.);',
+        ' float ink=step(h2*.9+.06,a)*uTextA;',
+        ' col=mix(col,vec3(1.)-.06*h2,ink);',
+        ' gl_FragColor=vec4(col,1.);}'
+      ].join('\n');
+      function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : null; }
+      var a = sh(gl.VERTEX_SHADER, vs), b = sh(gl.FRAGMENT_SHADER, fs);
+      if (!a || !b) { canvas.style.display = 'none'; gl = null; return; }
+      var prog = gl.createProgram(); gl.attachShader(prog, a); gl.attachShader(prog, b); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { canvas.style.display = 'none'; gl = null; return; }
+      gl.useProgram(prog);
+      var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(prog, 'p'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      ['uRes', 'uTime', 'uDpr', 'uBase', 'uMid', 'uLight', 'uText', 'uTrail', 'uTextA'].forEach(function (n) { uni[n] = gl.getUniformLocation(prog, n); });
+      var cs = getComputedStyle(root);
+      gl.uniform3fv(uni.uBase, hex(cs.getPropertyValue('--bg-base')));
+      gl.uniform3fv(uni.uMid, hex(cs.getPropertyValue('--bg-mid')));
+      gl.uniform3fv(uni.uLight, hex(cs.getPropertyValue('--bg-light')));
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      function makeTex(unit) {
+        var t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        return t;
+      }
+      /* Picture 0: the title, painted on a hidden canvas. Picture 1: the pointer's smear, on a small one. */
+      tex = makeTex(0); gl.uniform1i(uni.uText, 0);
+      trailTex = makeTex(1); gl.uniform1i(uni.uTrail, 1);
+      tcan = document.createElement('canvas'); tctx = tcan.getContext('2d');
+      trcan = document.createElement('canvas'); trctx = trcan.getContext('2d');
+      textOn = !!tctx && !!titleGroup && !reduce;
+      if (textOn) root.classList.add('gltext');
+      bgReady = true; sizeBg();
+    }
+    function sizeBg() {
+      if (!bgReady) return;
+      /* Drawn at the screen's own pixels (up to 2x) so the grain is as fine as the screen allows. */
+      var d = Math.min(window.devicePixelRatio || 1, 2);
+      if (window.innerWidth * d > 2880) d = 2880 / window.innerWidth;
+      canvas.width = Math.max(2, Math.round(window.innerWidth * d)); canvas.height = Math.max(2, Math.round(window.innerHeight * d));
+      gl.viewport(0, 0, canvas.width, canvas.height); gl.uniform2f(uni.uRes, canvas.width, canvas.height); gl.uniform1f(uni.uDpr, d);
+      if (tcan) { tcan.width = Math.max(2, Math.round(window.innerWidth)); tcan.height = Math.max(2, Math.round(window.innerHeight)); }
+      if (trcan) {
+        trcan.width = Math.max(2, Math.round(window.innerWidth / 5)); trcan.height = Math.max(2, Math.round(window.innerHeight / 5));
+        gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trcan);
+      }
+      lastPX = lastPY = null; trailLive = false; textDirty = true;
+    }
+    /* Paint the title's letters where they currently are (pushed, tilted, moved by the shelf). */
+    function drawText() {
+      if (!bgReady || !tctx) return;
+      tctx.setTransform(1, 0, 0, 1, 0, 0); tctx.clearRect(0, 0, tcan.width, tcan.height);
+      if (textOn) {
+        var s = tcan.width / window.innerWidth, r = title.getBoundingClientRect(), fs = parseFloat(title.style.fontSize) || 100;
+        tctx.font = '800 ' + (fs * s).toFixed(2) + 'px Archivo, "Helvetica Neue", Arial, sans-serif';
+        tctx.textAlign = 'left'; tctx.textBaseline = 'alphabetic'; tctx.fillStyle = '#fff';
+        titleGroup.letters.forEach(function (l) {
+          var a = clamp(l.x * 0.12, -16, 16) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a);
+          tctx.setTransform(c, n, -n, c, (r.left + l.ox + l.x) * s, (r.top + l.oy + l.y) * s);
+          tctx.fillText(l.el.textContent.toUpperCase(), -l.w * s / 2, (l.by - l.oy) * s);
+        });
+      }
+      gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tcan);
+    }
+    /* The pointer's wake: soft dabs along its path that fade within a second. Each dab's colour records
+       which way the pointer was moving (red = sideways, green = up/down); faster moves leave stronger dabs. */
+    function stepTrail(time) {
+      if (!trctx) return;
+      var k = trcan.width / window.innerWidth, dt = Math.min(50, Math.max(4, time - trailPrev)); trailPrev = time;
+      if (ptr.on) {
+        if (lastPX === null) { lastPX = ptr.x; lastPY = ptr.y; }
+        var ease = 1 - Math.pow(0.72, dt / 16.7);                       /* the wake follows the pointer with a soft lag */
+        var nx = lastPX + (ptr.x - lastPX) * ease, ny = lastPY + (ptr.y - lastPY) * ease;
+        var dx = nx - lastPX, dy = ny - lastPY, dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist > 0.15) {
+          var rad = Math.max(50, Math.min(window.innerWidth, window.innerHeight) * 0.11) * k;
+          var steps = Math.max(1, Math.ceil(dist * k / (rad * 0.3))), speed = dist / dt * 16.7;
+          var strength = Math.min(0.3, speed / 70) * Math.min(1, dist * k / (rad * 0.3));   /* faster moves leave a stronger wake */
+          var rgb = Math.round(128 + 127 * dx / dist) + ',' + Math.round(128 + 127 * dy / dist) + ',128,';
+          trctx.globalCompositeOperation = 'source-over';
+          for (var i = 1; i <= steps; i++) {
+            var x = (lastPX + dx * i / steps) * k, y = (lastPY + dy * i / steps) * k;
+            var gr = trctx.createRadialGradient(x, y, 0, x, y, rad);
+            gr.addColorStop(0, 'rgba(' + rgb + strength.toFixed(3) + ')'); gr.addColorStop(0.5, 'rgba(' + rgb + (strength * 0.4).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(' + rgb + '0)');
+            trctx.fillStyle = gr; trctx.beginPath(); trctx.arc(x, y, rad, 0, 6.2832); trctx.fill();
+          }
+          trailLast = time; trailLive = true;
+        }
+        lastPX = nx; lastPY = ny;
+      } else { lastPX = lastPY = null; }
+      if (!trailLive) return;
+      if (time - trailLast > 4000) { trctx.clearRect(0, 0, trcan.width, trcan.height); trailLive = false; }
+      else if (time - trailTick > 32) {                       /* fade about 30 times a second, whatever the screen's speed */
+        trailTick = time;
+        trctx.globalCompositeOperation = 'destination-out'; trctx.fillStyle = 'rgba(0,0,0,0.055)';
+        trctx.fillRect(0, 0, trcan.width, trcan.height); trctx.globalCompositeOperation = 'source-over';
+      }
+      gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, trcan);
+    }
+    function drawBg(time) {
+      if (!bgReady) return;
+      if (textDirty) { drawText(); textDirty = false; }
+      stepTrail(time);
+      gl.uniform1f(uni.uTextA, textOn ? textAlpha : 0);
+      gl.uniform1f(uni.uTime, time / 1000 + 40);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    /* ─────────── 5. One loop for everything ─────────── */
+    function frame(time) {
+      if (Math.abs(T - S) > 0.05) { S += (T - S) * (reduce ? 1 : 0.14); apply(); }
+      else if (S !== T) { S = T; apply(); }
+      stepLetters();
+      if (!reduce) drawBg(time);
+      if (!document.hidden) requestAnimationFrame(frame);
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) requestAnimationFrame(frame); });
+
+    initBg();
+    layout();
+    if (reduce) drawBg(0);
+    var rz = 0;
+    window.addEventListener('resize', function () { clearTimeout(rz); rz = setTimeout(function () { sizeBg(); layout(); if (reduce) drawBg(0); }, 80); });
+    window.addEventListener('load', layout);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { layout(); requestAnimationFrame(frame); } });
+    requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>

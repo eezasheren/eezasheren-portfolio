@@ -60,100 +60,136 @@ export default async function gate(request) {
 // Everything is locked except the logo (used on this page) and the Ball project.
 export const config = { path: "/*", excludedPath: ["/logo.png", "/logo-small.png", "/ball", "/ball/*"] };
 
+// The page a locked-out visitor sees. It uses the portfolio's own look (blush background, glass panels,
+// Space Grotesk + Inter, slim dark button) and shows the Ball toy in a frame so there is something to play
+// with. The toy is the /ball/ page, which is left unlocked above; "?embed" gives it the site's colours.
 const page = (message) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#F6EDE9">
 <title>Eeza Sheren: new site loading</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Bricolage+Grotesque:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; }
-  :root { --paper: #F1F0DE; --ink: #212121; --teal: #065B5C; --coral: #E95341; --lime: #D5DA81; --lavender: #B2B0FC; --error: #A82E1D; }
+  :root {
+    --page: #F6EDE9; --ink: #212121; --ink-2: #4A4D55; --ink-3: #5C5F68; --wine: #7A1F2E; --error: #A82E1D;
+    --glass: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.30));
+    --glass-edge: rgba(255,255,255,.85);
+    --gap: 20px; --r: 18px;
+  }
+  html { background: var(--page); }
   body {
     min-height: 100vh; min-height: 100dvh;
-    display: flex; flex-direction: column; justify-content: space-between; gap: 48px;
-    padding: clamp(24px, 4vw, 56px);
-    font: 17px/1.55 Inter, system-ui, sans-serif; color: var(--ink);
-    background: var(--paper) radial-gradient(circle, rgba(0,0,0,.12) 1px, transparent 1px) 0 0 / 24px 24px;
+    padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right)) max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
+    font: 16px/1.6 Inter, system-ui, sans-serif; color: var(--ink);
+    background:
+      radial-gradient(60% 50% at -6% -4%, rgba(150,70,45,.34), transparent 70%),
+      radial-gradient(48% 44% at 106% 10%, rgba(122,31,46,.28), transparent 70%),
+      radial-gradient(60% 56% at -4% 104%, rgba(74,30,58,.36), transparent 70%),
+      radial-gradient(44% 40% at 62% 112%, rgba(190,120,90,.24), transparent 70%),
+      var(--page);
+    background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
+    display: grid; gap: var(--gap);
+    grid-template-columns: clamp(340px, 34vw, 460px) minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas: "bar play" "intro play" "card play";
   }
-  /* The wordmark is the loading bar */
-  .mark {
-    position: relative; width: 100%; max-width: 1500px; margin: auto;
-    aspect-ratio: 5110 / 900; overflow: hidden;
-    background: rgba(33,33,33,.13);
-    -webkit-mask: url(/logo.png) 52.2% 30.7% / 109% auto no-repeat;
-    mask: url(/logo.png) 52.2% 30.7% / 109% auto no-repeat;
+  .bar { grid-area: bar; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 12px 0; }
+  .bar img { height: 30px; width: auto; display: block; }
+  /* Small status pill: glass, with a dot */
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 100px;
+    font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap;
+    background: var(--glass); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: 0 2px 10px rgba(20,20,40,.06);
   }
-  .mark::before {
-    content: ""; position: absolute; inset: 0;
-    background: linear-gradient(90deg, var(--teal) 0 30.2%, var(--coral) 30.2% 49.8%, var(--lavender) 49.8% 78.7%, var(--ink) 78.7%);
-    animation: load 9s cubic-bezier(.6,0,.2,1) infinite;
+  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--wine); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  .intro { grid-area: intro; align-self: end; padding: 0 12px; }
+  h1 { font: 500 clamp(36px, 3.7vw, 54px)/1.04 "Space Grotesk", sans-serif; letter-spacing: -.04em; margin-bottom: 16px; }
+  .intro p { max-width: 36ch; color: var(--ink-2); }
+  a { color: var(--wine); font-weight: 500; text-underline-offset: 3px; }
+
+  /* Password card: glass */
+  .card {
+    grid-area: card; padding: 22px 22px 14px; border-radius: var(--r);
+    background: var(--glass); border: 1px solid var(--glass-edge);
+    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
+    box-shadow: 0 0 0 1px rgba(20,20,40,.04), 0 14px 40px rgba(20,20,40,.08), inset 0 1px 0 rgba(255,255,255,.7);
   }
-  @keyframes load {
-    0%   { clip-path: inset(0 100% 0 0); }
-    18%  { clip-path: inset(0 72% 0 0); }
-    30%  { clip-path: inset(0 66% 0 0); }
-    52%  { clip-path: inset(0 24% 0 0); }
-    62%  { clip-path: inset(0 20% 0 0); }
-    78%, 92% { clip-path: inset(0 0 0 0); }
-    100% { clip-path: inset(0 0 0 100%); }
-  }
-  .foot { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 32px 64px; align-items: end; }
-  h1 { font: 700 clamp(30px, 4vw, 52px)/1.05 "Bricolage Grotesque", sans-serif; letter-spacing: -.02em; margin-bottom: 14px; }
-  .intro { max-width: 44ch; }
-  a { color: var(--teal); font-weight: 600; text-underline-offset: 3px; }
-  label { display: block; font-weight: 600; margin-bottom: 8px; }
+  label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-3); margin-bottom: 8px; }
   .row { display: flex; gap: 8px; }
   input {
-    flex: 1; min-width: 0; height: 52px; padding: 0 18px; font: inherit; color: inherit;
-    background: #fff; border: 1.5px solid var(--ink); border-radius: 12px;
+    flex: 1; min-width: 0; height: 44px; padding: 0 16px; font: inherit; color: inherit; border-radius: 100px;
+    background: rgba(255,255,255,.78); border: 1px solid rgba(20,20,40,.16);
+    transition: border-color .2s, background .2s;
   }
+  input:focus { background: #fff; border-color: var(--ink); outline: none; }
   input[aria-invalid="true"] { border-color: var(--error); }
   button {
-    height: 52px; padding: 0 22px; font: 600 16px Inter, sans-serif; color: #fff; white-space: nowrap;
-    background: var(--ink); border: 0; border-radius: 12px; cursor: pointer; transition: background .2s;
+    height: 44px; padding: 0 20px; font: 500 15px Inter, sans-serif; color: #fff; white-space: nowrap; border-radius: 100px;
+    background: linear-gradient(135deg, rgba(30,30,36,.97), rgba(14,14,18,.96)); border: 1px solid rgba(255,255,255,.14);
+    box-shadow: 0 10px 28px rgba(20,20,40,.18); cursor: pointer; transition: background .2s, transform .2s;
   }
-  button:hover { background: var(--teal); }
-  :focus-visible { outline: 3px solid var(--coral); outline-offset: 2px; }
-  .msg { min-height: 1.55em; margin-top: 8px; font-size: 15px; color: var(--error); }
-  @media (max-width: 1000px) { .foot { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 40px; } }
-  /* Phones: one column, full-width box and button */
-  @media (max-width: 620px) {
-    body { gap: 40px; }
-    .mark { -webkit-mask-image: url(/logo-small.png); mask-image: url(/logo-small.png); }
-    .foot { grid-template-columns: minmax(0, 1fr); }
+  button:hover { background: linear-gradient(135deg, rgba(54,54,64,.98), rgba(30,30,36,.98)); }
+  button:active { transform: translateY(1px); }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .msg { min-height: 1.6em; margin-top: 8px; font-size: 14px; color: var(--error); }
+
+  /* The toy, in a glass-edged frame */
+  .play {
+    grid-area: play; position: relative; min-height: 0; border-radius: var(--r); overflow: hidden;
+    background: #3A1620; border: 1px solid var(--glass-edge);
+    box-shadow: 0 0 0 1px rgba(20,20,40,.05), 0 18px 48px rgba(40,14,24,.22);
+  }
+  .play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+
+  /* Tablets and phones: one column, the toy first so it is seen straight away */
+  @media (max-width: 900px) {
+    :root { --gap: 16px; }
+    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "bar" "play" "intro" "card"; }
+    .bar { padding: 4px 4px 0; }
+    .bar img { height: 26px; }
+    .play { height: clamp(300px, 45vh, 520px); height: clamp(300px, 45dvh, 520px); }
+    .intro { padding: 8px 4px 0; }
+    h1 { font-size: 34px; margin-bottom: 10px; }
+    .intro p { max-width: none; font-size: 15px; }
+    .card { padding: 18px 18px 10px; }
+  }
+  @media (max-width: 420px) {
     .row { flex-direction: column; }
     input { flex: none; width: 100%; }
   }
-  /* Phones held sideways: smaller logo so the password box stays on screen */
-  @media (max-height: 480px) and (min-width: 621px) {
-    body { gap: 20px; padding-block: 20px; font-size: 16px; line-height: 1.45; }
-    .mark { width: min(100%, 190vh); margin: auto 0; }
-    h1 { font-size: 28px; margin-bottom: 8px; }
-  }
-  @media (prefers-reduced-motion: reduce) { .mark::before { animation: none; clip-path: inset(0 24% 0 0); } }
+  @media (prefers-reduced-motion: reduce) { .pill::before { animation: none; } }
 </style>
 </head>
 <body>
-  <div class="mark" role="img" aria-label="Eeza Sheren"></div>
-  <main class="foot">
-    <div class="intro">
-      <h1>New site loading</h1>
-      <p>I'm redesigning my portfolio. If I've given you a password, you can still see my work. If not, <a href="mailto:eezasheren@gmail.com">email me</a> or find me on <a href="https://www.linkedin.com/in/eeza">LinkedIn</a>.</p>
-    </div>
-    <form method="post">
-      <label for="pw">Password</label>
-      <div class="row">
-        <input id="pw" name="password" type="password" autocomplete="current-password" required aria-describedby="msg"${message ? ' aria-invalid="true" autofocus' : ""}>
-        <button type="submit">See my work</button>
-      </div>
-      <p class="msg" id="msg" role="alert">${message}</p>
-    </form>
+  <header class="bar">
+    <img src="/logo.png" alt="Eeza Sheren">
+    <span class="pill">New site loading</span>
+  </header>
+  <main class="intro">
+    <h1>Play while it loads.</h1>
+    <p>I'm redesigning my portfolio. If I've given you a password, you can see my work now. If not, <a href="mailto:eezasheren@gmail.com">email me</a> or find me on <a href="https://www.linkedin.com/in/eeza">LinkedIn</a>.</p>
   </main>
+  <form class="card" method="post">
+    <label for="pw">Password</label>
+    <div class="row">
+      <input id="pw" name="password" type="password" autocomplete="current-password" required aria-describedby="msg"${message ? ' aria-invalid="true" autofocus' : ""}>
+      <button type="submit">See my work</button>
+    </div>
+    <p class="msg" id="msg" role="alert">${message}</p>
+  </form>
+  <section class="play" aria-label="A toy to play with">
+    <iframe src="/ball/?embed" title="Fidget ball: a ring of words you can drag, throw and spin" allow="autoplay"></iframe>
+  </section>
 </body>
 </html>`;

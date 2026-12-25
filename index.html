@@ -2183,19 +2183,24 @@
     #about .icon-value-icon, #about .icon-value-item:nth-child(n) .icon-value-icon {
       width: 24px; height: 24px; margin-top: 1px; background: none; border: 0; border-radius: 0; color: var(--black);
     }
-    .icon-value-item { align-items: flex-start; gap: 16px; padding: 22px 0; }
-    .icon-val-title { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 2px; }
-    .icon-val-desc { font-size: 15px; line-height: 1.6; }
-    .about-left p { max-width: 30em; margin-bottom: 0; }
-    .about-left h2 { margin-bottom: 24px; }
-    .about-cta { margin-top: 32px; gap: 8px; text-decoration: none; border-radius: 100px; }
+    /* About uses the same text sizes as Experience: the same heading scale, 16px intro text, 16px row titles
+       with 14px supporting lines. */
+    #about .icon-value-icon .ds-icon { width: 20px; height: 20px; }
+    .icon-value-item { align-items: flex-start; gap: 14px; padding: 16px 0; }
+    .icon-val-title { font-size: 16px; font-weight: 500; letter-spacing: -0.01em; margin-bottom: 1px; }
+    .icon-val-desc { font-size: 14px; line-height: 1.55; }
+    .about-left p { max-width: 30em; margin-bottom: 0; font-size: 16px; line-height: 1.6; }
+    .about-left h2 { margin-bottom: 18px; }
+    @media (min-width: 769px) { .about-left h2 { font-size: clamp(28px, 3.2vw, 44px); line-height: 1.12; } }
+    .about-cta { margin-top: 26px; gap: 8px; text-decoration: none; border-radius: 100px; }
     .btn-chip .ds-icon { width: 16px; height: 16px; }
     .theme-toggle .ds-icon { width: 18px; height: 18px; stroke-width: 1.6; }
     .hamburger span { height: 1.5px; }
     @media (max-width: 768px) {
-      .icon-value-item { gap: 14px; padding: 16px 0; }
-      .icon-val-title { font-size: 16px; }
-      .icon-val-desc { font-size: 14px; }
+      .icon-value-item { gap: 12px; padding: 13px 0; }
+      .icon-val-title { font-size: 15px; }
+      .icon-val-desc { font-size: 13px; }
+      .about-left p { font-size: 15px; }
     }
 
     /* Buttons: two heights for the whole page. 40px for every button in a section and in the top bar,
@@ -2356,9 +2361,44 @@
     html[data-theme="dark"] .mobile-menu { background: rgba(23,12,20,0.84); }
     html[data-theme="dark"] .mobile-menu > a, html[data-theme="dark"] .mobile-close { color: #F5F0EE; }
     html[data-theme="dark"] .mobile-menu .mobile-theme, html[data-theme="dark"] .mobile-menu .mobile-talk { color: #F5F0EE; border-color: rgba(255,255,255,0.20); background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03)); box-shadow: none; }
+    /* ─── BRANDS STRIP ─── a slim, open row between About and Experience: a small label, then the brand names
+       sliding past. The row only moves while it is on screen (the script adds .in-view) and pauses under the pointer. */
+    .brands-inner { max-width: 1320px; margin: 0 auto; padding: 0 32px; }
+    section#brands { padding-top: 0; padding-bottom: 0; }
+    .brands-row { display: flex; align-items: center; gap: 28px; padding: 4px 0; }
+    .brands-label { flex: none; margin: 0; font: 500 10px/1 'Inter', sans-serif; letter-spacing: 1.1px; text-transform: uppercase; color: #5c5f68; white-space: nowrap; }
+    .brands-marquee { flex: 1; min-width: 0; overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 56px, #000 calc(100% - 56px), transparent 100%); }
+    .brands-track { display: flex; width: max-content; animation: brands-scroll 52s linear infinite; animation-play-state: paused; will-change: transform; }
+    #brands.in-view .brands-track { animation-play-state: running; }
+    @media (hover: hover) { #brands.in-view .brands-marquee:hover .brands-track { animation-play-state: paused; } }
+    .brands-list { flex: none; display: flex; align-items: center; gap: 44px; margin: 0; padding: 0 44px 0 0; list-style: none; }
+    .brands-list li { display: flex; align-items: center; height: 24px; }
+    .brands-list img { display: block; height: calc(var(--h, 22px) * 0.62); width: auto; }
+    .brands-list img.mono { filter: brightness(0); opacity: 0.66; }
+    .brands-list img.tone { filter: grayscale(1) contrast(1.05); opacity: 0.8; }
+    @keyframes brands-scroll { to { transform: translateX(-50%); } }
+    html[data-theme="dark"] .brands-label { color: #A69DA2; }
+    html[data-theme="dark"] .brands-list img.mono { filter: brightness(0) invert(1); opacity: 0.78; }
+    html[data-theme="dark"] .brands-list img.tone { filter: grayscale(1) invert(1); opacity: 0.78; }
+    @media (max-width: 768px) {
+      .brands-inner { padding: 0 28px; }
+      section#brands { padding-top: 14px; padding-bottom: 6px; }
+      .brands-row { flex-direction: column; align-items: flex-start; gap: 8px; padding: 0; }
+      .brands-marquee { width: 100%; flex: none; -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent 100%); mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 40px), transparent 100%); }
+      .brands-list { gap: 34px; padding-right: 34px; }
+      .brands-list li { height: 22px; }
+      .brands-list img { height: calc(var(--h, 22px) * 0.6); }
+    }
+    /* Reduced motion: no sliding. The row stays still and can be swiped sideways instead. */
+    @media (prefers-reduced-motion: reduce) {
+      .brands-track { animation: none !important; }
+      .brands-list[aria-hidden="true"] { display: none; }
+      .brands-marquee { overflow-x: auto; scrollbar-width: none; }
+    }
+
     /* ─── OPEN SECTIONS (<html data-sections="open">) ───
        About and Experience sit straight on the page with no box. The page background suits that: pale behind
-       those two, dark behind the boxed sections (Work, Blog, Testimonials). The dark and pale stretches are drawn by
+       those two, dark behind the boxed sections (Work, Blog) and the Testimonials cards. The dark and pale stretches are drawn by
        one layer behind everything (.band-layer, positioned by the script at the end of the page).
        Removing data-sections from <html> puts every section back in a box, with the older dark bands. */
     html[data-sections="open"] :is(#about, #method) .section-box { background: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding-top: 72px; padding-bottom: 72px; }
@@ -2366,6 +2406,11 @@
     html[data-sections="open"] #about .section-box { padding-bottom: 36px; }
     html[data-sections="open"] #method .section-box { padding-top: 36px; }
     html[data-sections="open"] #about::before, html[data-sections="open"] #testimonials::before { display: none; }
+    /* Testimonials: each quote is already a card, so the section has no outer box. The cards sit straight on the
+       dark stretch and are a more solid white so their dark text stays readable there. */
+    html[data-sections="open"] #testimonials .section-box { background: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+    html[data-sections="open"][data-glass="win11"]:not([data-theme="dark"]) #testimonials .testi-card { background: linear-gradient(135deg, rgba(255,255,255,0.90), rgba(255,255,255,0.76)); border-color: rgba(255,255,255,0.9); box-shadow: 0 10px 28px rgba(10,6,12,0.18); }
+    html[data-sections="open"][data-glass="win11"]:not([data-theme="dark"]) #testimonials .section-tag { background: rgba(255,255,255,0.92); border-color: rgba(255,255,255,0.95); color: #33353b; }
     html[data-sections="open"][data-glass="win11"]:not([data-theme="dark"]) :is(#work, #blog) .section-box { background: linear-gradient(135deg, rgba(255,255,255,0.82), rgba(255,255,255,0.64)); }
     .band-layer { position: absolute; left: 0; right: 0; top: 0; z-index: -1; pointer-events: none; }
     html[data-theme="dark"] .band-layer { display: none; }
@@ -2391,8 +2436,7 @@
       <ul class="nav-pill">
         <li><a href="#work">Work</a></li>
         <li><a href="about.html">About</a></li>
-        <li><a href="#method">Experience</a></li>
-        <li><a href="#blog">Blog</a></li>
+        <li><a href="playground.html">Playground</a></li>
       </ul>
     </div>
 
@@ -2413,8 +2457,7 @@
     <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
     <a href="#work" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Work</a>
     <a href="about.html" onclick="document.querySelector('.mobile-menu').classList.remove('open')">About</a>
-    <a href="#method" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Experience</a>
-    <a href="#blog" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Blog</a>
+    <a href="playground.html">Playground</a>
     <div class="mobile-actions">
       <button class="mobile-theme" type="button" data-theme-toggle aria-label="Switch to dark mode"><svg class="ds-icon i-moon" aria-hidden="true"><use href="icons.svg#moon"/></svg><svg class="ds-icon i-sun" aria-hidden="true"><use href="icons.svg#sun"/></svg></button>
       <a href="mailto:eezasheren@gmail.com" class="mobile-talk" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Let's talk</a>
@@ -2735,6 +2778,39 @@
       </div><!-- end section-box -->
   </section>
 
+  <!-- ═══ BRANDS ═══ slim strip of logos, each taken from the brand's own website (files in images/brands/).
+       class="mono": flat logos, shown as one ink colour. class="tone": badge logos (a filled shape with white
+       lettering), shown in greys so the lettering survives. --h is the logo's height in the row, tuned by eye. -->
+  <section id="brands" aria-label="Brands I've helped">
+    <div class="brands-inner">
+      <div class="brands-row">
+        <p class="brands-label">Brands I've helped</p>
+        <div class="brands-marquee">
+          <div class="brands-track">
+            <ul class="brands-list">
+              <li><img class="mono" style="--h:19px" src="images/brands/artefex.svg" alt="Artefex" width="318" height="72" decoding="async"></li>
+              <li><img class="mono" style="--h:30px" src="images/brands/mckinsey.png" alt="McKinsey &amp; Company" width="238" height="76" decoding="async"></li>
+              <li><img class="mono" style="--h:26px" src="images/brands/psykhe.png" alt="PSYKHE" width="600" height="205" decoding="async"></li>
+              <li><img class="mono" style="--h:28px" src="images/brands/uob.svg" alt="UOB" width="214" height="60" decoding="async"></li>
+              <li><img class="mono" style="--h:32px" src="images/brands/great-eastern.svg" alt="Great Eastern" width="240" height="80" decoding="async"></li>
+              <li><img class="mono" style="--h:27px" src="images/brands/imda.png" alt="IMDA" width="277" height="70" decoding="async"></li>
+              <li><img class="mono" style="--h:14px" src="images/brands/sg-enable.png" alt="SG Enable" width="357" height="48" decoding="async"></li>
+              <li><img class="mono" style="--h:18px" src="images/brands/nike.svg" alt="Nike" width="64" height="22" decoding="async"></li>
+              <li><img class="tone" style="--h:32px" src="images/brands/airasia.png" alt="AirAsia" width="160" height="154" decoding="async"></li>
+              <li><img class="mono" style="--h:17px" src="images/brands/netflix.svg" alt="Netflix" width="111" height="30" decoding="async"></li>
+              <li><img class="mono" style="--h:15px" src="images/brands/curiouscore.svg" alt="CuriousCore" width="165" height="20" decoding="async"></li>
+              <li><img class="mono" style="--h:34px" src="images/brands/st-lukes-eldercare.png" alt="St Luke's ElderCare" width="306" height="134" decoding="async"></li>
+              <li><img class="mono" style="--h:32px" src="images/brands/4fingers.png" alt="4Fingers" width="353" height="135" decoding="async"></li>
+              <li><img class="tone" style="--h:26px" src="images/brands/oral-b.png" alt="Oral-B" width="113" height="40" decoding="async"></li>
+              <li><img class="tone" style="--h:34px" src="images/brands/dutch-lady.svg" alt="Dutch Lady" width="473" height="473" decoding="async"></li>
+              <li><img class="tone" style="--h:32px" src="images/brands/her-velvet-vase.png" alt="Her Velvet Vase" width="75" height="75" decoding="async"></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- ═══ EXPERIENCE ═══ -->
   <section id="method">
       <div class="section-box section-box-anim">
@@ -3000,8 +3076,7 @@
           <ul>
             <li><a href="#work">Work</a></li>
             <li><a href="about.html">About</a></li>
-            <li><a href="#method">Experience</a></li>
-            <li><a href="#blog">Blog</a></li>
+            <li><a href="playground.html">Playground</a></li>
           </ul>
         </div>
         <div class="foot-col">
@@ -3471,6 +3546,18 @@
       }
       draw(); addEventListener('resize', draw); addEventListener('load', draw);
       if ('ResizeObserver' in window) new ResizeObserver(draw).observe(document.body);
+    })();
+  </script>
+  <script>
+    // Brands strip: repeat the list once so it can loop without a gap, and only let it move while it is on screen.
+    (function () {
+      var sec = document.getElementById('brands'); if (!sec) return;
+      var track = sec.querySelector('.brands-track'), list = sec.querySelector('.brands-list');
+      var copy = list.cloneNode(true); copy.setAttribute('aria-hidden', 'true'); track.appendChild(copy);
+      if (!('IntersectionObserver' in window)) { sec.classList.add('in-view'); return; }
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { sec.classList.toggle('in-view', e.isIntersecting); });
+      }, { threshold: 0.2 }).observe(sec);
     })();
   </script>
 </body>
