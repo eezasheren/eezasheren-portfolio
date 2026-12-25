@@ -1,0 +1,294 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Eeza Sheren — design system
+   One source for colour, type, spacing, corners and the shared components.
+   Reference page: design-system.html
+   Everything here is prefixed ds- so it can sit beside a page's older styles
+   while that page is moved over, without the two fighting each other.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ── Colour: text ── */
+  --ds-ink:        #212121;                 /* headings, primary text, primary button */
+  --ds-ink-2:      #4A4D55;                 /* body text */
+  --ds-ink-3:      #5C5F68;                 /* dates, captions, labels */
+  --ds-on-dark:    #FFFFFF;                 /* text on the dark surface */
+  --ds-on-dark-2:  rgba(255,255,255,0.72);  /* secondary text on dark */
+
+  /* ── Colour: surfaces ── */
+  --ds-page:       #F6EDE9;                 /* page base under the gradient */
+  --ds-dark:       #24121F;                 /* dark stretches and the footer */
+  --ds-dark-deep:  #190B15;
+  --ds-glass:        linear-gradient(135deg, rgba(255,255,255,0.50), rgba(255,255,255,0.22));
+  --ds-glass-strong: linear-gradient(135deg, rgba(255,255,255,0.82), rgba(255,255,255,0.64)); /* glass that sits over a dark stretch */
+  --ds-glass-edge:   rgba(255,255,255,0.80);
+  --ds-line:         rgba(20,20,40,0.14);   /* dividers on glass */
+  --ds-line-on-dark: rgba(255,255,255,0.16);
+
+  /* ── Colour: accent (one family, nothing else) ── */
+  --ds-accent:      #E3BDB4;                /* blush: highlights, hover chip */
+  --ds-accent-soft: #F0D6CF;                /* blush tint: marks behind text */
+  --ds-accent-ink:  #7A1F2E;                /* wine: the one coloured text (company names, labels, links) */
+  --ds-positive:    #2E9E6A;                /* status dot only */
+
+  /* ── Type ── */
+  --ds-font-display: 'Space Grotesk', sans-serif;
+  --ds-font-body:    'Inter', system-ui, sans-serif;
+  --ds-size-display: clamp(40px, 5.2vw, 64px);
+  --ds-size-h2:      clamp(28px, 3.2vw, 44px);
+  --ds-size-h3:      22px;
+  --ds-size-lead:    17px;
+  --ds-size-body:    15px;
+  --ds-size-small:   13px;
+  --ds-size-label:   12px;
+
+  /* ── Spacing (steps of 4) ── */
+  --ds-space-1: 4px;
+  --ds-space-2: 8px;
+  --ds-space-3: 12px;
+  --ds-space-4: 16px;
+  --ds-space-5: 24px;
+  --ds-space-6: 32px;
+  --ds-space-7: 48px;
+  --ds-space-8: 64px;
+  --ds-space-9: 96px;
+
+  /* ── Layout ── */
+  --ds-gutter:    20px;                              /* screen edge to box */
+  --ds-box-pad-x: 32px;                              /* box edge to content */
+  --ds-box-pad-y: 48px;
+  --ds-edge:      max(52px, calc(50% - 628px));      /* the one content line: gutter + box padding */
+  --ds-max:       1320px;                            /* widest a box gets */
+
+  /* ── Corners ── */
+  --ds-r-box:     16px;   /* section boxes */
+  --ds-r-card:    14px;   /* cards inside a box */
+  --ds-r-media:   10px;   /* images inside a card */
+  --ds-r-control: 8px;    /* small tiles, inputs */
+  --ds-r-pill:    999px;  /* buttons, tags, menu */
+
+  /* ── Depth ── */
+  --ds-blur:        blur(22px) saturate(165%);
+  --ds-shadow-box:  0 0 0 1px rgba(20,20,40,0.04), 0 14px 48px rgba(20,20,40,0.09), inset 0 1px 0 rgba(255,255,255,0.7);
+  --ds-shadow-card: 0 2px 10px rgba(20,20,40,0.05);
+  --ds-shadow-btn:  0 0 0 1px rgba(20,20,40,0.05), 0 8px 28px rgba(20,20,40,0.10);
+
+  /* ── Motion ── */
+  --ds-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ds-fast: 0.2s;
+}
+
+@media (max-width: 768px) {
+  :root {
+    --ds-gutter:    12px;
+    --ds-box-pad-x: 20px;
+    --ds-box-pad-y: 24px;
+    --ds-edge:      32px;
+    --ds-r-box:     14px;
+    --ds-r-card:    12px;
+  }
+}
+
+/* ── Dark theme ──────────────────────────────────────────────────────────── */
+/* Set data-theme="dark" on <html>. Only the values change; every component reads the same names. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --ds-ink:        #F5F0EE;
+  --ds-ink-2:      #CFC7C9;
+  --ds-ink-3:      #A69DA2;
+  --ds-page:       #170C14;
+  --ds-dark:       #120810;
+  --ds-dark-deep:  #0A0408;
+  --ds-glass:        linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+  --ds-glass-strong: linear-gradient(135deg, rgba(255,255,255,0.10), rgba(255,255,255,0.04));
+  --ds-glass-edge:   rgba(255,255,255,0.16);
+  --ds-line:         rgba(255,255,255,0.14);
+  --ds-accent-soft:  rgba(227,189,180,0.24);
+  --ds-accent-ink:   #EDB9AD;                /* wine is unreadable on dark, so coloured text becomes blush */
+  --ds-shadow-box:  0 0 0 1px rgba(0,0,0,0.25), 0 18px 48px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.08);
+  --ds-shadow-card: 0 2px 10px rgba(0,0,0,0.25);
+  --ds-shadow-btn:  none;
+}
+
+/* ── Type styles ─────────────────────────────────────────────────────────── */
+.ds-display { font-family: var(--ds-font-display); font-size: var(--ds-size-display); font-weight: 500; line-height: 1.04; letter-spacing: -0.045em; color: var(--ds-ink); }
+.ds-h2      { font-family: var(--ds-font-display); font-size: var(--ds-size-h2);      font-weight: 500; line-height: 1.1;  letter-spacing: -0.04em; color: var(--ds-ink); }
+.ds-h3      { font-family: var(--ds-font-display); font-size: var(--ds-size-h3);      font-weight: 600; line-height: 1.25; letter-spacing: -0.02em; color: var(--ds-ink); }
+.ds-lead    { font-family: var(--ds-font-body); font-size: var(--ds-size-lead);  font-weight: 400; line-height: 1.7; color: var(--ds-ink-2); }
+.ds-body    { font-family: var(--ds-font-body); font-size: var(--ds-size-body);  font-weight: 400; line-height: 1.6; color: var(--ds-ink-2); }
+.ds-small   { font-family: var(--ds-font-body); font-size: var(--ds-size-small); font-weight: 400; line-height: 1.5; color: var(--ds-ink-3); }
+.ds-label   { font-family: var(--ds-font-body); font-size: var(--ds-size-label); font-weight: 600; line-height: 1.4; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ds-ink-3); }
+
+/* ── Box: the glass panel every section sits in ──────────────────────────── */
+.ds-box {
+  width: 100%;
+  max-width: var(--ds-max);
+  margin: 0 auto;
+  padding: var(--ds-box-pad-y) var(--ds-box-pad-x) calc(var(--ds-box-pad-y) + 8px);
+  border-radius: var(--ds-r-box);
+  background: var(--ds-glass);
+  border: 1px solid var(--ds-glass-edge);
+  box-shadow: var(--ds-shadow-box);
+  -webkit-backdrop-filter: var(--ds-blur);
+  backdrop-filter: var(--ds-blur);
+}
+.ds-box--over-dark { background: var(--ds-glass-strong); }
+
+/* ── Card: sits inside a box ─────────────────────────────────────────────── */
+.ds-card {
+  display: block;
+  padding: var(--ds-space-5);
+  border-radius: var(--ds-r-card);
+  background: linear-gradient(135deg, rgba(255,255,255,0.50), rgba(255,255,255,0.20));
+  border: 1px solid rgba(255,255,255,0.85);
+  box-shadow: var(--ds-shadow-card);
+  color: var(--ds-ink);
+  text-decoration: none;
+  transition: transform var(--ds-fast) var(--ds-ease), box-shadow var(--ds-fast) var(--ds-ease);
+}
+a.ds-card:hover { transform: translateY(-4px); box-shadow: 0 14px 44px rgba(20,20,40,0.12); }
+.ds-card__media { display: block; width: 100%; border-radius: var(--ds-r-media); overflow: hidden; }
+
+/* ── Buttons ─────────────────────────────────────────────────────────────── */
+/* Two sizes: 40px everywhere, 46px for the one main action of the hero and the footer (44 and 48 on phones).
+   Two looks: primary (dark glass) and secondary (light glass). One primary per section. */
+.ds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ds-space-2);
+  box-sizing: border-box; height: 40px; padding: 0 20px;
+  border-radius: var(--ds-r-pill); border: 1px solid transparent;
+  font-family: var(--ds-font-body); font-size: 15px; font-weight: 500; line-height: 1; white-space: nowrap;
+  text-decoration: none; cursor: pointer;
+  -webkit-backdrop-filter: blur(30px) saturate(150%); backdrop-filter: blur(30px) saturate(150%);
+  transition: background var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease), border-color var(--ds-fast) var(--ds-ease), transform var(--ds-fast) var(--ds-ease);
+}
+.ds-btn svg { flex: none; }
+.ds-btn:active { transform: translateY(1px); }
+.ds-btn:focus-visible, .ds-link:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 3px; }
+
+.ds-btn--lg { height: 46px; padding: 0 24px; }
+
+.ds-btn--primary {
+  color: #fff;
+  background: linear-gradient(135deg, rgba(30,30,36,0.97), rgba(14,14,18,0.96));
+  border-color: rgba(255,255,255,0.14);
+  box-shadow: 0 10px 28px rgba(20,20,40,0.18);
+}
+.ds-btn--primary:hover { background: linear-gradient(135deg, rgba(54,54,64,0.98), rgba(30,30,36,0.98)); }
+
+.ds-btn--secondary {
+  color: var(--ds-ink);
+  background: linear-gradient(135deg, rgba(255,255,255,0.60), rgba(255,255,255,0.30));
+  border-color: rgba(255,255,255,0.55);
+  box-shadow: var(--ds-shadow-btn);
+}
+.ds-btn--secondary:hover { background: rgba(255,255,255,0.88); }
+
+/* Arrow chip: only on the large primary button */
+.ds-btn--chip { padding-right: 6px; gap: var(--ds-space-3); }
+.ds-btn__chip {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 34px; height: 34px; border-radius: 50%;
+  background: rgba(255,255,255,0.16); color: #fff;
+  transition: background var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease), transform 0.3s var(--ds-ease);
+}
+.ds-btn--chip:hover .ds-btn__chip { background: var(--ds-accent); color: var(--ds-ink); transform: rotate(45deg); }
+
+/* On the dark surface, and everywhere in the dark theme, the two looks flip: white fill, and a clear outline */
+:is(.ds-on-dark, [data-theme="dark"]) .ds-btn--primary,
+:is(.ds-on-dark, [data-theme="dark"]) .ds-btn--primary:hover { color: #1E1E22; background: #fff; border-color: #fff; box-shadow: none; }
+:is(.ds-on-dark, [data-theme="dark"]) .ds-btn--primary:hover { background: rgba(255,255,255,0.88); }
+:is(.ds-on-dark, [data-theme="dark"]) .ds-btn--primary .ds-btn__chip { background: #1E1E22; color: #fff; }
+:is(.ds-on-dark, [data-theme="dark"]) .ds-btn--chip:hover .ds-btn__chip { background: var(--ds-accent); color: #1E1E22; }
+:is(.ds-on-dark, [data-theme="dark"]) .ds-btn--secondary { color: #fff; background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.34); box-shadow: none; }
+:is(.ds-on-dark, [data-theme="dark"]) .ds-btn--secondary:hover { background: rgba(255,255,255,0.18); }
+.ds-on-dark .ds-btn:focus-visible, .ds-on-dark .ds-link:focus-visible { outline-color: #fff; }
+
+/* Round icon button: toggles and sliders */
+.ds-icon-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 34px; height: 34px; padding: 0; border-radius: 50%;
+  border: 1px solid rgba(20,20,40,0.16); background: rgba(255,255,255,0.45); color: var(--ds-ink); cursor: pointer;
+  transition: background var(--ds-fast) var(--ds-ease), color var(--ds-fast) var(--ds-ease), border-color var(--ds-fast) var(--ds-ease);
+}
+.ds-icon-btn:hover { background: #fff; border-color: rgba(20,20,40,0.28); }
+.ds-icon-btn[aria-expanded="true"], .ds-icon-btn.is-on { background: var(--ds-ink); border-color: var(--ds-ink); color: #fff; }
+
+
+/* Text link: for the third-level actions, such as "Read on Substack" */
+.ds-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--ds-font-body); font-size: var(--ds-size-body); font-weight: 500;
+  color: var(--ds-ink); text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size 0.25s var(--ds-ease);
+}
+.ds-link:hover { background-size: 100% 1px; }
+
+.ds-link--accent { color: var(--ds-accent-ink); }
+.ds-on-dark .ds-link { color: rgba(255,255,255,0.9); }
+
+/* ── Tags ────────────────────────────────────────────────────────────────── */
+/* Section tag: names a section, one per box, above the heading */
+.ds-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 16px; border-radius: var(--ds-r-pill);
+  font-family: var(--ds-font-body); font-size: var(--ds-size-small); font-weight: 600; color: var(--ds-ink-2);
+  background: linear-gradient(135deg, rgba(255,255,255,0.75), rgba(255,255,255,0.45));
+  border: 1px solid rgba(255,255,255,0.85);
+  -webkit-backdrop-filter: blur(20px); backdrop-filter: blur(20px);
+}
+/* Chip: small facts on a card (industry, status, read time) */
+.ds-chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 5px 10px; border-radius: var(--ds-r-pill);
+  font-family: var(--ds-font-body); font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--ds-ink-2); background: rgba(20,20,40,0.06);
+}
+/* Mark: the highlight behind a phrase in a quote */
+.ds-mark { background: var(--ds-accent-soft); color: var(--ds-ink); font-weight: 600; padding: 1px 4px; border-radius: 4px; }
+
+/* ── Section header ──────────────────────────────────────────────────────── */
+/* Same order in every box: tag, heading, one line of context. Left aligned. */
+.ds-section-head { display: grid; gap: var(--ds-space-4); justify-items: start; margin-bottom: var(--ds-space-6); }
+.ds-section-head > p { max-width: 36em; }
+
+/* ── List row: experience, and any other dated list ──────────────────────── */
+.ds-rows { border-top: 1px solid var(--ds-line); }
+.ds-row {
+  display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; column-gap: var(--ds-space-5); align-items: center;
+  padding: 22px 0; border-bottom: 1px solid var(--ds-line);
+}
+.ds-row__title { font-family: var(--ds-font-body); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.35; color: var(--ds-ink); }
+.ds-row__sub   { font-family: var(--ds-font-body); font-size: 14px; font-weight: 500; color: var(--ds-accent-ink); margin-top: 2px; }
+@media (max-width: 768px) {
+  .ds-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 4px; padding: 16px 0; }
+  .ds-row > :first-child { grid-column: 1; }
+}
+
+/* ── Dark surface ────────────────────────────────────────────────────────── */
+.ds-on-dark { background: linear-gradient(180deg, var(--ds-dark), var(--ds-dark-deep)); color: var(--ds-on-dark); }
+.ds-on-dark .ds-display, .ds-on-dark .ds-h2, .ds-on-dark .ds-h3 { color: var(--ds-on-dark); }
+.ds-on-dark .ds-lead, .ds-on-dark .ds-body { color: var(--ds-on-dark-2); }
+.ds-on-dark .ds-small, .ds-on-dark .ds-label { color: rgba(255,255,255,0.56); }
+
+/* Phones: keep buttons tall enough to tap */
+@media (max-width: 768px) {
+  .ds-btn { height: 44px; }
+  .ds-btn--lg { height: 48px; }
+}
+
+/* ── Icons ───────────────────────────────────────────────────────────────── */
+/* One set (icons.svg), one style: outline only, round ends, a line about 1.2px thick at every size.
+   The icon takes the colour of the text around it. */
+.ds-icon { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.ds-icon--xs { width: 12px; height: 12px; stroke-width: 2.25; }   /* inside tags and chips */
+.ds-icon--lg { width: 22px; height: 22px; stroke-width: 1.4; }    /* leading a row in a list */
+/* No tile, circle or border goes around an icon. Only real buttons (a toggle, a slider arrow) have a shape. */
+
+/* ── Dark theme: the parts that need more than a colour swap ─────────────── */
+[data-theme="dark"] .ds-card { background: linear-gradient(135deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); border-color: rgba(255,255,255,0.14); }
+[data-theme="dark"] a.ds-card:hover { box-shadow: 0 14px 44px rgba(0,0,0,0.4); }
+[data-theme="dark"] .ds-tag { background: rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.18); }
+[data-theme="dark"] .ds-chip { background: rgba(255,255,255,0.10); }
+[data-theme="dark"] .ds-icon-btn { border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); }
+[data-theme="dark"] .ds-icon-btn:hover { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.34); }
+[data-theme="dark"] .ds-icon-btn[aria-expanded="true"], [data-theme="dark"] .ds-icon-btn.is-on { background: #fff; border-color: #fff; color: #1E1E22; }

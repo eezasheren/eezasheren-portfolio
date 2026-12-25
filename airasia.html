@@ -6,7 +6,7 @@
   <title>AirAsia — Eeza Sheren</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -27,7 +27,7 @@
     }
 
     html { scroll-behavior: smooth; }
-    h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -534,19 +534,21 @@
       .img-grid-2, .img-grid-3, .method-grid { grid-template-columns: 1fr; }
     }
   </style>
+  <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="site.css" />
 </head>
-<body>
+<body class="case-page">
 
   <!-- NAV -->
-  <nav>
+  <nav class="site-nav">
     <a href="index.html" class="nav-logo">
-      <img src="logo.png" alt="Eezasheren" style="height:32px;width:auto;display:block;" />
+      <img src="logo.png" alt="Eezasheren" />
     </a>
     <div class="nav-center">
       <ul class="nav-pill">
-        <li><a href="index.html#work">Work</a></li>
+        <li><a href="index.html#work" class="is-current" aria-current="page">Work</a></li>
         <li><a href="about.html">About</a></li>
-        <li><a href="index.html#method">Method</a></li>
+        <li><a href="index.html#method">Experience</a></li>
         <li><a href="index.html#blog">Blog</a></li>
       </ul>
     </div>
@@ -558,14 +560,18 @@
     </div>
   </nav>
 
-  <!-- MOBILE MENU -->
   <div class="mobile-menu">
-    <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')">✕</button>
+    <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
     <a href="index.html#work" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Work</a>
     <a href="about.html" onclick="document.querySelector('.mobile-menu').classList.remove('open')">About</a>
     <a href="index.html#method" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Experience</a>
-    <a href="index.html#contact" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Contact</a>
+    <a href="index.html#blog" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Blog</a>
+    <div class="mobile-actions">
+      <a href="mailto:eezasheren@gmail.com" class="mobile-talk" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Let's talk</a>
+    </div>
   </div>
+
+  <!-- MOBILE MENU -->
 
   <!-- PAGE LAYOUT -->
   <div class="page-layout">
@@ -636,7 +642,7 @@
       <div class="fade-up" style="text-align:left;margin-top:24px;margin-bottom:8px;transition-delay:0.2s">
         <a href="#prototype" class="btn-sm btn-dark" style="display:inline-flex;align-items:center;gap:8px;text-decoration:none;">
           View Prototype
-          <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M7 7h10v10"/></svg>
+          <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-up-right"/></svg>
         </a>
       </div>
 
@@ -918,12 +924,12 @@
       <!-- FOOTER NAV -->
       <div class="case-footer">
         <a href="nutritionClinic.html">
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+          <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg>
           Previous: The Nutrition Clinic
         </a>
         <a href="index.html">
           Back to all work
-          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-right"/></svg>
         </a>
       </div>
 

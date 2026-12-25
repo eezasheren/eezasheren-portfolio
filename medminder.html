@@ -6,7 +6,7 @@
   <title>MedMinder — Eeza Sheren</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -32,7 +32,7 @@
     }
 
     html { scroll-behavior: smooth; }
-    h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -358,7 +358,7 @@
       box-shadow: 0 12px 24px rgba(79,70,229,0.5);
     }
     .s-login-name {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 22px;
       font-weight: 800;
       color: #fff;
@@ -583,7 +583,7 @@
 
     /* ─── PROBLEM SECTION ─── */
     .problem-stat {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: clamp(42px, 6vw, 72px);
       font-weight: 800;
       letter-spacing: -2px;
@@ -644,7 +644,7 @@
       margin-bottom: 16px;
     }
     .hmw-text {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: clamp(18px, 2.5vw, 24px);
       font-weight: 600;
       line-height: 1.5;
@@ -680,7 +680,7 @@
       margin-bottom: 12px;
     }
     .role-value {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 22px;
       font-weight: 700;
       color: var(--text-main);
@@ -710,7 +710,7 @@
       background: linear-gradient(90deg, #4f46e5, #7c3aed);
     }
     .decision-num {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 48px;
       font-weight: 800;
       color: rgba(79,70,229,0.1);
@@ -727,7 +727,7 @@
 
     /* ─── TECH STACK ─── */
     .tech-section-heading {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: clamp(28px, 3vw, 38px);
       font-weight: 800;
       letter-spacing: -1px;
@@ -781,7 +781,7 @@
       border: 1px solid rgba(0,0,0,0.06);
     }
     .reflection-num {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 40px;
       font-weight: 800;
       color: rgba(79,70,229,0.15);
@@ -917,7 +917,7 @@
       margin-bottom: 10px;
     }
     .s-streak-num {
-      font-family: 'Bricolage Grotesque', sans-serif;
+      font-family: 'Space Grotesk', sans-serif;
       font-size: 36px;
       font-weight: 800;
       color: #fff;
@@ -1045,20 +1045,21 @@
   /* Stock bar animate */
   .s-stock-bar { transition: width 0.8s ease; }  50%{transform:rotate(-28deg)} }
   </style>
+  <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="site.css" />
 </head>
-<body>
+<body class="case-page">
 
   <!-- NAV -->
-  <nav>
+  <nav class="site-nav">
     <a href="index.html" class="nav-logo">
-      <img src="logo.png" alt="Eezasheren" style="height:32px;width:auto;display:block;" onerror="this.style.display='none';this.nextSibling.style.display='block';" />
-      <span style="display:none;font-family:'Bricolage Grotesque',sans-serif;font-size:17px;font-weight:800;color:#fff;">ES</span>
+      <img src="logo.png" alt="Eezasheren" />
     </a>
     <div class="nav-center">
       <ul class="nav-pill">
-        <li><a href="index.html#work">Work</a></li>
+        <li><a href="index.html#work" class="is-current" aria-current="page">Work</a></li>
         <li><a href="about.html">About</a></li>
-        <li><a href="index.html#method">Method</a></li>
+        <li><a href="index.html#method">Experience</a></li>
         <li><a href="index.html#blog">Blog</a></li>
       </ul>
     </div>
@@ -1070,14 +1071,18 @@
     </div>
   </nav>
 
-  <!-- MOBILE MENU -->
   <div class="mobile-menu">
-    <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')">✕</button>
+    <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
     <a href="index.html#work" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Work</a>
     <a href="about.html" onclick="document.querySelector('.mobile-menu').classList.remove('open')">About</a>
     <a href="index.html#method" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Experience</a>
-    <a href="index.html#contact" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Contact</a>
+    <a href="index.html#blog" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Blog</a>
+    <div class="mobile-actions">
+      <a href="mailto:eezasheren@gmail.com" class="mobile-talk" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Let's talk</a>
+    </div>
   </div>
+
+  <!-- MOBILE MENU -->
 
   <!-- ═══ HERO ═══ -->
   <section class="hero">
@@ -1808,12 +1813,12 @@
   <div style="background: var(--dark-bg);">
     <div class="case-footer-nav fade-up">
       <a href="index.html" class="case-footer-link">
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 12H5M12 5l-7 7 7 7"/></svg>
+        <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg>
         All projects
       </a>
       <a href="mailto:eezasheren@gmail.com" class="case-footer-link">
         Discuss this project
-        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 17L17 7M7 7h10v10"/></svg>
+        <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-up-right"/></svg>
       </a>
     </div>
   </div>

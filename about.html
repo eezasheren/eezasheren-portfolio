@@ -6,7 +6,7 @@
   <title>About — Eeza Sheren</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -18,15 +18,13 @@
       --gray-2:   #9ca3af;
       --gray-3:   #e5e7eb;
       --white:    #ffffff;
-      --lime:     #c5f135;
-      --blue:     #1f4bff;
       --nav-h:    80px;
       --radius:   20px;
       --max-w:    1320px;
     }
 
     html { scroll-behavior: smooth; }
-    h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -87,7 +85,7 @@
     .page { padding-top: var(--nav-h); }
 
     /* ─── SECTION WRAP ─── */
-    .section-wrap { padding: 12px 40px; }
+    .section-wrap { padding: 12px 20px; }
     .section-box {
       background: var(--white);
       border-radius: 28px;
@@ -99,7 +97,7 @@
 
     /* ─── HERO SECTION ─── */
     .hero-section {
-      padding: 80px 80px 72px;
+      padding: 80px 32px 72px;
       text-align: center;
       position: relative;
       overflow: hidden;
@@ -279,7 +277,7 @@
     .rotating-badge svg { width: 100%; height: 100%; }
 
     /* ─── DIVIDER ─── */
-    .section-divider { height: 1px; background: var(--gray-3); margin: 0 64px; }
+    .section-divider { height: 1px; background: var(--gray-3); margin: 0 32px; }
 
     /* ─── VALUES SECTION ─── */
     .values-section {
@@ -305,7 +303,7 @@
     }
 
     .values-content {
-      padding: 28px 36px;
+      padding: 28px 32px;
       overflow-y: auto;
     }
     .values-label {
@@ -351,7 +349,7 @@
       display: block;
     }
     .awards-content-side {
-      padding: 36px 40px;
+      padding: 36px 32px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -401,7 +399,7 @@
     }
 
     /* ─── EXPERIENCE SECTION ─── */
-    .exp-section { padding: 72px 80px; }
+    .exp-section { padding: 56px 32px; }
     .exp-header { margin-bottom: 12px; }
     .exp-label {
       font-size: 11px; font-weight: 700; letter-spacing: 2px;
@@ -444,7 +442,7 @@
       max-height: 0;
       transition: max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1);
     }
-    .exp-hidden.open { max-height: 2000px; }
+    .exp-hidden.open { max-height: 2600px; }
     .exp-show-more-wrap {
       padding: 20px 0 4px;
       border-top: 1px solid var(--gray-3);
@@ -591,30 +589,117 @@
       from { transform: translate(6px, -20px) rotate(0deg); }
       to   { transform: translate(6px, -20px) rotate(360deg); }
     }
+
+    /* ═══ Design system: this page uses only the shared colours, type and buttons (see design-system.html) ═══ */
+    .hero-dot, .squiggle-svg { display: none; }
+    .hero-headline { font-weight: 500; letter-spacing: -0.045em; line-height: 1.08; }
+    .hero-green { color: var(--ds-ink); }
+    .hero-sub { font-style: normal; font-weight: 500; color: var(--ds-accent-ink); }
+    .hero-bio { font-size: 17px; line-height: 1.7; color: var(--ds-ink-2); max-width: 620px; }
+    .hero-actions { gap: 12px; }
+    .values-label, .exp-label, .awards-intro-label, .tools-label, .hero-greeting {
+      font-size: 12px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ds-ink-3);
+    }
+    .values-heading, .exp-heading, .awards-intro-heading, .tools-heading { font-size: clamp(28px, 3.2vw, 44px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.1; color: var(--ds-ink); }
+    .exp-role, .value-title { font-family: var(--ds-font-display); font-weight: 600; letter-spacing: -0.02em; font-size: 17px; }
+    .exp-company { color: var(--ds-accent-ink); font-weight: 500; }
+    .exp-company::before { display: none; }
+    .exp-date { color: var(--ds-ink-3); font-weight: 500; }
+    .exp-desc { color: var(--ds-ink-2); }
+    .exp-points { list-style: none; margin: 10px 0 0; padding: 0; max-width: 66ch; display: grid; gap: 9px; }
+    .exp-points li { position: relative; padding-left: 18px; font-size: 15px; line-height: 1.6; color: var(--ds-ink-2); }
+    .exp-points li::before { content: ''; position: absolute; left: 2px; top: 0.62em; width: 5px; height: 5px; border-radius: 50%; background: var(--ds-accent-ink); }
+    .exp-points strong { font-weight: 600; color: var(--ds-ink); }
+    /* Experience rows: the same dropdown rows as the home page */
+    .exp-items-list { border-top: 1px solid var(--ds-line); }
+    .exp-row { border-bottom: 1px solid var(--ds-line); }
+    .exp-row-header { display: grid; grid-template-columns: 170px minmax(0, 1fr) 34px; column-gap: 24px; align-items: start; padding: 22px 0; cursor: pointer; user-select: none; }
+    .exp-row-header:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 2px; border-radius: 6px; }
+    .exp-row-date { font-size: 13px; font-weight: 500; color: var(--ds-ink-3); white-space: nowrap; font-variant-numeric: tabular-nums; line-height: 22px; padding-top: 1px; }
+    .exp-row-role { font-family: var(--ds-font-body); font-size: 17px; font-weight: 600; letter-spacing: -0.2px; line-height: 1.35; color: var(--ds-ink); }
+    .exp-row-company { font-size: 14px; font-weight: 500; color: var(--ds-accent-ink); margin-top: 2px; }
+    .exp-toggle-btn {
+      width: 34px; height: 34px; align-self: center; border-radius: 50%; border: 1px solid rgba(20,20,40,0.16); background: rgba(255,255,255,0.45); color: var(--ds-ink);
+      display: flex; align-items: center; justify-content: center; transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.3s;
+    }
+    .exp-row-header:hover .exp-toggle-btn { background: #fff; border-color: rgba(20,20,40,0.28); }
+    .exp-row.open .exp-toggle-btn { transform: rotate(180deg); background: #1E1E22; border-color: #1E1E22; color: #fff; }
+    .exp-row-desc-wrap { max-height: 0; overflow: hidden; opacity: 0; padding: 0 58px 0 194px; transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1), opacity 0.25s ease, visibility 0s linear 0.35s; }
+    .exp-row:not(.open) .exp-row-desc-wrap { visibility: hidden; }
+    .exp-row.open .exp-row-desc-wrap { max-height: 1200px; opacity: 1; visibility: visible; transition-delay: 0s; }
+    .exp-row .exp-points { margin: 0; padding-bottom: 26px; }
+    .exp-row .exp-points li { font-size: 14.5px; }
+    @media (max-width: 768px) {
+      .exp-row-header { grid-template-columns: minmax(0, 1fr) 34px; column-gap: 16px; row-gap: 4px; padding: 16px 0; }
+      .exp-row-date { grid-column: 1; grid-row: 1; font-size: 12px; padding-top: 0; white-space: normal; }
+      .exp-row-header > div:not(.exp-toggle-btn) { grid-column: 1; grid-row: 2; }
+      .exp-toggle-btn { grid-column: 2; grid-row: 1 / span 2; }
+      .exp-row-role { font-size: 16px; }
+      .exp-row-desc-wrap { padding: 0; }
+      .exp-row .exp-points li { font-size: 14px; }
+    }
+    [data-theme="dark"] .exp-toggle-btn { border-color: rgba(255,255,255,0.22); background: rgba(255,255,255,0.08); }
+    [data-theme="dark"] .exp-row-header:hover .exp-toggle-btn { background: rgba(255,255,255,0.18); border-color: rgba(255,255,255,0.34); }
+    [data-theme="dark"] .exp-row.open .exp-toggle-btn { background: #fff; border-color: #fff; color: #1E1E22; }
+    /* Awards and Toolkit were dark boxes with orange and lime labels: now the same glass box, dark text, one wine label */
+    .awards-intro-text { color: var(--ds-ink-2); font-size: 15px; }
+    .award-grid, .award-grid-item { border-color: var(--ds-line) !important; }
+    .award-cat, .tool-category { font-size: 11px; font-weight: 600; letter-spacing: 1.2px; color: var(--ds-accent-ink); }
+    .award-title { font-size: 15px; color: var(--ds-ink); }
+    .award-org { font-size: 13px; color: var(--ds-ink-3); }
+    .tools-section { background: none; color: var(--ds-ink); padding: 48px 32px 56px; }
+    .tools-grid { background: var(--ds-line); border: 1px solid var(--ds-line); border-radius: var(--ds-r-card); }
+    .tool-item, .tool-item:hover { background: rgba(255,255,255,0.55); }
+    .tool-list { color: var(--ds-ink-2); }
+    .photo, .values-photo-side img, .awards-video-side video { border-radius: var(--ds-r-media); }
+    #cursor-dot { background: var(--ds-accent-ink); }
+    @media (max-width: 768px) { .tools-section { padding: 32px 24px 36px; } .hero-bio { font-size: 16px; } }
+
+    [data-theme="dark"] .tool-item, [data-theme="dark"] .tool-item:hover { background: rgba(255,255,255,0.05); }
+    [data-theme="dark"] #cursor-dot { background: var(--ds-accent); }
   </style>
+  <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="site.css" />
+  <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}</script>
 </head>
-<body>
+<body class="sys-page">
 
   <!-- NAV -->
-  <nav>
+  <nav class="site-nav">
     <a href="index.html" class="nav-logo">
-      <img src="logo.png" alt="Eezasheren" style="height:32px;width:auto;display:block;" />
+      <img src="logo.png" alt="Eezasheren" />
     </a>
     <div class="nav-center">
       <ul class="nav-pill">
         <li><a href="index.html#work">Work</a></li>
-        <li><a href="about.html" class="active">About</a></li>
-        <li><a href="index.html#method">Method</a></li>
+        <li><a href="about.html" class="is-current" aria-current="page">About</a></li>
+        <li><a href="index.html#method">Experience</a></li>
         <li><a href="index.html#blog">Blog</a></li>
       </ul>
     </div>
     <div class="nav-right">
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to dark mode">
+        <svg class="ds-icon i-moon" aria-hidden="true"><use href="icons.svg#moon"/></svg>
+        <svg class="ds-icon i-sun" aria-hidden="true"><use href="icons.svg#sun"/></svg>
+      </button>
       <a href="mailto:eezasheren@gmail.com" class="btn-sm btn-dark">Let's talk</a>
       <button class="hamburger" onclick="document.querySelector('.mobile-menu').classList.add('open')" aria-label="Menu">
         <span></span><span></span><span></span>
       </button>
     </div>
   </nav>
+
+  <div class="mobile-menu">
+    <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
+    <a href="index.html#work" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Work</a>
+    <a href="about.html" onclick="document.querySelector('.mobile-menu').classList.remove('open')">About</a>
+    <a href="index.html#method" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Experience</a>
+    <a href="index.html#blog" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Blog</a>
+    <div class="mobile-actions">
+      <button class="mobile-theme" type="button" data-theme-toggle aria-label="Switch to dark mode"><svg class="ds-icon i-moon" aria-hidden="true"><use href="icons.svg#moon"/></svg><svg class="ds-icon i-sun" aria-hidden="true"><use href="icons.svg#sun"/></svg></button>
+      <a href="mailto:eezasheren@gmail.com" class="mobile-talk" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Let's talk</a>
+    </div>
+  </div>
 
   <div class="page">
 
@@ -645,7 +730,7 @@
           <div class="hero-actions">
             <a href="Eeza 2026 CV May 02_compressed (1).pdf" class="btn-primary" download="Eeza 2026 CV May 02_compressed (1).pdf">
               Download my CV
-              <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-8m0 8l-4-4m4 4l4-4M4 20h16"/></svg>
+              <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#download"/></svg>
             </a>
             <a href="index.html#work" class="btn-outline">View my work</a>
           </div>
@@ -730,82 +815,145 @@
             <p class="exp-label">Experience</p>
             <h2 class="exp-heading">Where I've worked</h2>
           </div>
-          <div class="exp-list">
-            <div class="exp-item">
-              <span class="exp-date">Nov 2023 — Present</span>
-              <div>
-                <p class="exp-role">UI / UX Designer</p>
-                <p class="exp-company">UOB Bank (Singapore)</p>
-                <p class="exp-desc">Led end-to-end product design for UOB Infinity — a digital banking platform spanning Corporate Cash Management, Financial Supply Chain Management, and Trade across 10 markets. Designed within a compliance-driven banking environment where decisions required balancing usability against regulatory constraints, security standards, and enterprise risk requirements. Impact: Collaborated closely with product owners, business analysts, product managers, engineers, and senior stakeholders to drive the full design life cycle from research through prototyping, QA, and post-ship validation, delivering 30+ live UX improvements across transaction modules. Spearheaded key product initiatives including VASA (sub-account creation), UOB Pay (internal payment flows), and OFM (fraud and risk dashboards). Created and managed 12 comprehensive customer and client-facing product guides (30–40 pages each) to support enterprise onboarding and adoption. Sustained consistency at scale through shared design systems and a cross-team repository.</p>
+          <div class="exp-items-list">
+            <div class="exp-row open">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="true">
+                <span class="exp-row-date">Nov 2023 — Present</span>
+                <div>
+                  <p class="exp-row-role">UI / UX Designer</p>
+                  <p class="exp-row-company">UOB Bank (Singapore)</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Led end-to-end product design for UOB Infinity, a digital banking platform covering Corporate Cash Management, Financial Supply Chain Management and Trade across 10 markets.</li>
+                  <li>Balanced usability against regulatory constraints, security standards and enterprise risk requirements.</li>
+                  <li>Delivered 30+ live UX improvements across transaction modules, from research through prototyping, QA and post-ship validation.</li>
+                  <li>Worked closely with product owners, business analysts, product managers, engineers and senior stakeholders.</li>
+                  <li>Spearheaded key initiatives: VASA (sub-account creation), UOB Pay (internal payment flows) and OFM (fraud and risk dashboards).</li>
+                  <li>Created and managed 12 customer and client-facing product guides (30–40 pages each) to support enterprise onboarding and adoption.</li>
+                  <li>Kept design consistent at scale through shared design systems and a cross-team repository.</li>
+                </ul>
               </div>
             </div>
-            <div class="exp-item">
-              <span class="exp-date">Feb 2023 — Sep 2023</span>
-              <div>
-                <p class="exp-role">UX Product Designer / Art Director</p>
-                <p class="exp-company">CuriousCore</p>
-                <p class="exp-desc">Led end-to-end UX design, translating research into scalable solutions and collaborating with stakeholders and developers to deliver business-aligned outcomes. Impact: Drove a 70% increase in conversion and contributed to 40% growth in social media engagement by improving B2B user journeys and digital experiences.</p>
+            <div class="exp-row">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="false">
+                <span class="exp-row-date">Feb 2023 — Sep 2023</span>
+                <div>
+                  <p class="exp-row-role">UX Product Designer / Art Director</p>
+                  <p class="exp-row-company">CuriousCore</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Led end-to-end UX design, translating research into scalable solutions.</li>
+                  <li>Collaborated with stakeholders and developers to deliver business-aligned outcomes.</li>
+                  <li><strong>Impact:</strong> 70% increase in conversion and 40% growth in social media engagement, from improved B2B user journeys and digital experiences.</li>
+                </ul>
               </div>
             </div>
-            <div class="exp-item">
-              <span class="exp-date">Oct 2021 — Jan 2023</span>
-              <div>
-                <p class="exp-role">UX Designer</p>
-                <p class="exp-company">CuriousCore</p>
-                <p class="exp-desc">Contributed to end-to-end UX design on multiple freelance projects, partnering with industry professionals to solve real business problems. Conducted user research, business analysis, interviews, and rapid prototyping while working with multiple stakeholders. AirAsia: Improved mobile check-in experience through research and flow optimisation, resulting in higher task completion and an SUS score of 8.4. Redesigned the boarding pass to improve clarity and usability. The Nutrition Clinic (Deep Sleep): Validated product-market fit and improved trust through research and website design. 100% of users indicated purchase-intent, with 83% expressing trust in the product. Her Velvet Vase: Identified key friction points in the e-commerce journey and improved checkout experience. Resulted in a 70% increase in cart completion and higher user engagement. Delivered live projects for clients including AirAsia, The Nutrition Clinic, and Her Velvet Vase.</p>
+            <div class="exp-row">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="false">
+                <span class="exp-row-date">Oct 2021 — Jan 2023</span>
+                <div>
+                  <p class="exp-row-role">UX Designer</p>
+                  <p class="exp-row-company">CuriousCore</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Contributed to end-to-end UX design on multiple freelance projects, solving real business problems with industry professionals.</li>
+                  <li>Conducted user research, business analysis, interviews and rapid prototyping with multiple stakeholders.</li>
+                  <li><strong>AirAsia:</strong> improved the mobile check-in experience through research and flow optimisation, with higher task completion and an SUS score of 84. Redesigned the boarding pass for clarity and usability.</li>
+                  <li><strong>The Nutrition Clinic (Deep Sleep):</strong> validated product-market fit and improved trust through research and website design. 100% of users indicated purchase intent and 83% expressed trust in the product.</li>
+                  <li><strong>Her Velvet Vase:</strong> identified key friction points in the e-commerce journey and improved checkout, resulting in a 70% increase in cart completion and higher user engagement.</li>
+                </ul>
               </div>
             </div>
-            <!-- Show more button -->
-            <div class="exp-show-more-wrap">
-              <button class="exp-show-more-btn" id="expToggle" onclick="toggleExp()">
-                Show more
-                <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-              </button>
-            </div>
-
-            <!-- Hidden items -->
-            <div class="exp-hidden" id="expHidden">
-            <div class="exp-item">
-              <span class="exp-date">Jul 2020 — Feb 2023</span>
-              <div>
-                <p class="exp-role">Digital Graphic Designer (Data and UX)</p>
-                <p class="exp-company">Synthesis Singapore</p>
-                <p class="exp-desc">Drove 40% growth in social media following by delivering clear, insight-driven data visualisations and digital content for clients including Estée Lauder, Netflix, Nike, the Singapore Government, and the BBC. Led visual direction as the sole in-house designer, creating data visualisations, websites, and microsites that elevated overall design quality and communication clarity.</p>
+            <div class="exp-row">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="false">
+                <span class="exp-row-date">Jul 2020 — Feb 2023</span>
+                <div>
+                  <p class="exp-row-role">Digital Graphic Designer (Data and UX)</p>
+                  <p class="exp-row-company">Synthesis Singapore</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Sole in-house designer, leading visual direction across data visualisations, websites and microsites.</li>
+                  <li>Drove 40% growth in social media following with clear, insight-driven data visualisations and digital content.</li>
+                  <li>Clients included Estée Lauder, Netflix, Nike, the Singapore Government and the BBC.</li>
+                </ul>
               </div>
             </div>
-            <div class="exp-item">
-              <span class="exp-date">Feb 2020 — Jul 2020</span>
-              <div>
-                <p class="exp-role">Digital Graphic Designer</p>
-                <p class="exp-company">Prudential</p>
-                <p class="exp-desc">Created animated data visualisations that brought complex recruitment data to life, combining motion, storytelling, and visual design to deliver clear, engaging, and impactful communication for internal stakeholders.</p>
+            <div class="exp-row">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="false">
+                <span class="exp-row-date">Feb 2020 — Jul 2020</span>
+                <div>
+                  <p class="exp-row-role">Digital Graphic Designer</p>
+                  <p class="exp-row-company">Prudential</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Created animated data visualisations that brought complex recruitment data to life.</li>
+                  <li>Combined motion, storytelling and visual design into clear, engaging communication for internal stakeholders.</li>
+                </ul>
               </div>
             </div>
-            <div class="exp-item">
-              <span class="exp-date">Oct 2019 — Jan 2020</span>
-              <div>
-                <p class="exp-role">Graphic Designer + Project Manager (Marketing + UX)</p>
-                <p class="exp-company">Quirk</p>
-                <p class="exp-desc">Delivered design and project management support across web, digital, and marketing initiatives for clients including Merck, AIA, Temasek Holdings, and the Singapore Government sector. Managed end-to-end project coordination while producing design work across websites, campaigns, and digital content, ensuring alignment with client objectives and timelines. Brands: Merck, AIA, Best Denki, Megumi Medical, Royal Plaza, HEB Financekey (website), NAV (Vitality App), Temasek Holdings etc., St Luke Elder Care, Fingardle (Website), Guardian, Joyden CDN &amp; website, International French School (website).</p>
+            <div class="exp-row">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="false">
+                <span class="exp-row-date">Oct 2019 — Jan 2020</span>
+                <div>
+                  <p class="exp-row-role">Graphic Designer + Project Manager (Marketing + UX)</p>
+                  <p class="exp-row-company">Quirk</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Design and project management support across web, digital and marketing initiatives.</li>
+                  <li>Managed end-to-end project coordination while designing websites, campaigns and digital content, aligned with client objectives and timelines.</li>
+                  <li><strong>Brands:</strong> Merck, AIA, Best Denki, Megumi Medical, Royal Plaza, HEB Financekey (website), NAV (Vitality App), Temasek Holdings etc., St Luke Elder Care, Fingardle (Website), Guardian, Joyden CDN &amp; website, International French School (website), and the Singapore Government sector.</li>
+                </ul>
               </div>
             </div>
-            <div class="exp-item">
-              <span class="exp-date">Jan 2018 — Aug 2018</span>
-              <div>
-                <p class="exp-role">Junior Graphic Designer (UI and Branding)</p>
-                <p class="exp-company">Equus</p>
-                <p class="exp-desc">Interdisciplinary design across brand and UI/UX. Portfolios included Airstation, Graphite Studio, Manta Air, DBS, Google Office Philippines, and Singapore International Foundation.</p>
+            <div class="exp-row">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="false">
+                <span class="exp-row-date">Jan 2018 — Aug 2018</span>
+                <div>
+                  <p class="exp-row-role">Junior Graphic Designer (UI and Branding)</p>
+                  <p class="exp-row-company">Equus</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Interdisciplinary design across brand and UI/UX.</li>
+                  <li>Portfolios included Airstation, Graphite Studio, Manta Air, DBS, Google Office Philippines and Singapore International Foundation.</li>
+                </ul>
               </div>
             </div>
-            <div class="exp-item">
-              <span class="exp-date">Aug 2015 — Jun 2018</span>
-              <div>
-                <p class="exp-role">Design Team Lead</p>
-                <p class="exp-company">Soutilaahi</p>
-                <p class="exp-desc">Headed a team of designers producing event collaterals for a non-profit organisation.</p>
+            <div class="exp-row">
+              <div class="exp-row-header" role="button" tabindex="0" aria-expanded="false">
+                <span class="exp-row-date">Aug 2015 — Jun 2018</span>
+                <div>
+                  <p class="exp-row-role">Design Team Lead</p>
+                  <p class="exp-row-company">Soutilaahi</p>
+                </div>
+                <div class="exp-toggle-btn"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></div>
+              </div>
+              <div class="exp-row-desc-wrap">
+                <ul class="exp-points">
+                  <li>Headed a team of designers producing event collaterals for a non-profit organisation.</li>
+                </ul>
               </div>
             </div>
-            </div><!-- end exp-hidden -->
           </div>
         </div>
       </div>
@@ -813,7 +961,7 @@
 
     <!-- ═══ AWARDS & LEARNINGS ═══ -->
     <div class="section-wrap">
-      <div class="section-box fade-up" style="background:#1a1d21;padding:0;overflow:hidden;">
+      <div class="section-box fade-up" style="padding:0;overflow:hidden;">
         <div class="awards-section">
 
           <!-- Video side -->
@@ -872,7 +1020,7 @@
 
     <!-- ═══ TOOLS ═══ -->
     <div class="section-wrap" style="padding-bottom: 32px;">
-      <div class="section-box fade-up" style="overflow:hidden;background:#1a1d21;padding:0;">
+      <div class="section-box fade-up" style="padding:0;overflow:hidden;">
         <div class="tools-section">
           <p class="tools-label">Toolkit</p>
           <h2 class="tools-heading">Tools I work with</h2>
@@ -902,6 +1050,17 @@
 
   <div id="site-footer"></div>
   <script src="footer.js"></script>
+  <script>
+    // Experience rows: open and close with click, Enter or Space
+    document.querySelectorAll('.exp-row-header').forEach(function (header) {
+      function toggle() {
+        var open = header.parentElement.classList.toggle('open');
+        header.setAttribute('aria-expanded', open ? 'true' : 'false');
+      }
+      header.addEventListener('click', toggle);
+      header.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+    });
+  </script>
 
   <script>
     const observer = new IntersectionObserver(entries => {
@@ -910,15 +1069,6 @@
     document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
   </script>
   <script>
-    function toggleExp() {
-      const hidden = document.getElementById('expHidden');
-      const btn = document.getElementById('expToggle');
-      const isOpen = hidden.classList.toggle('open');
-      btn.classList.toggle('open', isOpen);
-      btn.innerHTML = isOpen
-        ? 'Show less <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>'
-        : 'Show more <svg width="14" height="14" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>';
-    }
   </script>
   <div id="cursor-dot"></div>
   <script>

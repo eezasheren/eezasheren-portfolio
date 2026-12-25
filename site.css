@@ -1,0 +1,267 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   Shared site chrome — loaded after design-system.css on every page except the home page.
+   It gives each page the same top bar, buttons, icons, phone menu and footer,
+   and maps the old colour names onto the design system.
+
+   Two kinds of page:
+     body.sys-page   About, Projects: full system (Ember background, glass boxes, dark mode)
+     body.case-page  Case studies: keep their own background colours; only the shared parts change
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* Old colour names now point at the system. Lime, the bright blue and the orange are retired. */
+:root {
+  --lime: var(--ds-accent);
+  --black: var(--ds-ink);
+  --gray-1: var(--ds-ink-2);
+  --gray-2: var(--ds-ink-3);
+  --font-heading: var(--ds-font-display);
+}
+body { font-family: var(--ds-font-body); color: var(--ds-ink); -webkit-font-smoothing: antialiased; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ds-ink); outline-offset: 3px; }
+::selection { background: var(--ds-accent); color: #212121; }
+
+/* ── Top bar ─────────────────────────────────────────────────────────────── */
+.site-nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100; height: var(--nav-h, 80px);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 var(--ds-edge); background: transparent; border: 0; box-shadow: none;
+  -webkit-backdrop-filter: none; backdrop-filter: none; pointer-events: none;
+}
+.site-nav > * { pointer-events: auto; }
+/* Once the page is scrolled, a frosted glass strip sits behind the top bar and fades out below it,
+   so content sliding underneath reads as "behind glass" instead of colliding with the logo and buttons. */
+.site-nav::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: calc(100% + 28px); z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; background: linear-gradient(to bottom, rgba(246,237,233,0.80) 0%, rgba(246,237,233,0.52) 55%, rgba(246,237,233,0) 100%); -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%); -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%); mask-image: linear-gradient(to bottom, #000 0%, #000 52%, transparent 100%); }
+.site-nav.is-scrolled::before { opacity: 1; }
+[data-theme="dark"] .sys-page .site-nav::before { background: linear-gradient(to bottom, rgba(23,12,20,0.80) 0%, rgba(23,12,20,0.50) 55%, rgba(23,12,20,0) 100%); }
+/* Case studies sit on their own page colours, so their strip is neutral white; over a dark page top it turns dark. */
+.case-page .site-nav::before { background: linear-gradient(to bottom, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.52) 55%, rgba(255,255,255,0) 100%); }
+.site-nav.over-dark::before { background: linear-gradient(to bottom, rgba(23,12,20,0.72) 0%, rgba(23,12,20,0.44) 55%, rgba(23,12,20,0) 100%); }
+.site-nav .nav-logo img { height: 32px; width: auto; display: block; }
+.site-nav .nav-center { position: absolute; left: 50%; transform: translateX(-50%); }
+.site-nav .nav-pill {
+  display: flex; align-items: center; gap: 4px; height: 40px; box-sizing: border-box; padding: 0 4px; margin: 0; list-style: none;
+  border-radius: var(--ds-r-pill); border: 1px solid rgba(255,255,255,0.55);
+  background: linear-gradient(135deg, rgba(255,255,255,0.44), rgba(255,255,255,0.18));
+  -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);   /* light blur: page colours stay visible through the bar */
+  box-shadow: var(--ds-shadow-btn);
+}
+.site-nav .nav-pill a {
+  display: inline-flex; align-items: center; height: 32px; padding: 0 16px; border-radius: var(--ds-r-pill);
+  font-size: 15px; font-weight: 500; color: var(--ds-ink); text-decoration: none; white-space: nowrap; background: none;
+  transition: background 0.25s, color 0.25s;
+}
+.site-nav .nav-pill a:hover, .site-nav .nav-pill a.is-current { background: rgba(255,255,255,0.70); color: var(--ds-ink) !important; box-shadow: none; }
+.site-nav .nav-right { display: flex; gap: 12px; align-items: center; }
+.site-nav .btn-sm.btn-dark, .theme-toggle {
+  display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 40px; padding: 0 20px;
+  border-radius: var(--ds-r-pill); border: 1px solid rgba(255,255,255,0.55); color: var(--ds-ink); cursor: pointer;
+  font: 500 15px/1 var(--ds-font-body); text-decoration: none;
+  background: linear-gradient(135deg, rgba(255,255,255,0.44), rgba(255,255,255,0.18));
+  -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%);   /* light blur: page colours stay visible through the bar */
+  box-shadow: var(--ds-shadow-btn); transition: background 0.2s, transform 0.3s;
+}
+.site-nav .btn-sm.btn-dark:hover, .theme-toggle:hover { background: rgba(255,255,255,0.88); color: var(--ds-ink); }
+.theme-toggle { width: 40px; padding: 0; }
+.theme-toggle:hover { transform: rotate(15deg); }
+.theme-toggle .ds-icon { width: 18px; height: 18px; stroke-width: 1.6; }
+.theme-toggle .i-sun { display: none; }
+[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+.site-nav .hamburger { display: none; flex-direction: column; gap: 5px; padding: 8px 0; cursor: pointer; border: 0; background: none; }
+.site-nav .hamburger span { display: block; width: 22px; height: 1.5px; background: var(--ds-ink); border-radius: 2px; }
+
+/* Case studies use the same floating glass bar. Their layout starts 40px from the edge. */
+.case-page .site-nav { padding: 0 40px; }
+
+/* Over a dark page top (a dark hero, a dark page) the bar flips to light text. footer.js adds .over-dark while it applies. */
+.site-nav .nav-logo img { transition: filter 0.25s; }
+.site-nav.over-dark .nav-logo img { filter: brightness(0) invert(1); }
+.site-nav.over-dark .nav-pill, .site-nav.over-dark .btn-sm.btn-dark, .site-nav.over-dark .theme-toggle {
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04)); border-color: rgba(255,255,255,0.22); color: #F5F0EE; box-shadow: 0 8px 28px rgba(0,0,0,0.28);
+}
+.site-nav.over-dark .nav-pill a { color: #F5F0EE; }
+.site-nav.over-dark .nav-pill a:hover, .site-nav.over-dark .nav-pill a.is-current { background: rgba(255,255,255,0.16); color: #fff !important; }
+.site-nav.over-dark .btn-sm.btn-dark:hover, .site-nav.over-dark .theme-toggle:hover { background: rgba(255,255,255,0.22); color: #fff; }
+.site-nav.over-dark .hamburger span { background: #F5F0EE; }
+
+/* Phone menu */
+.mobile-menu { display: none; position: fixed; inset: 0; z-index: 200; flex-direction: column; }
+.mobile-menu.open { display: flex; }
+/* Phone menu = the desktop navigation, stacked. Same links in the same order, same typeface and weight,
+   and the same two glass buttons (light/dark switch, Let's talk) at the bottom. The sheet itself is frosted glass. */
+.mobile-menu { align-items: flex-start; justify-content: flex-start; gap: 0; padding: 104px var(--menu-edge, 20px) 36px; background: rgba(246,237,233,0.80); -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); }
+.mobile-menu > a { display: block; padding: 11px 0; font: 500 26px/1.15 var(--ds-font-body); letter-spacing: -0.01em; color: var(--ds-ink); text-decoration: none; }
+.mobile-menu > a:hover { color: var(--ds-ink); opacity: 0.6; }
+.mobile-close { position: absolute; top: 20px; right: calc(var(--menu-edge, 20px) - 9px); width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--ds-ink); font: 300 24px/40px var(--ds-font-body); text-align: center; cursor: pointer; }
+/* The two buttons are pinned to the bottom of the screen, whatever its height. */
+.mobile-actions { position: absolute; left: var(--menu-edge, 20px); right: var(--menu-edge, 20px); bottom: calc(28px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; gap: 10px; }
+/* The light/dark switch is the same round icon button as on desktop. */
+.mobile-menu .mobile-theme { width: 44px; padding: 0; flex: none; }
+.mobile-menu .mobile-theme svg { width: 20px; height: 20px; }
+.mobile-menu .mobile-theme .i-sun { display: none; }
+[data-theme="dark"] .mobile-menu .mobile-theme .i-sun { display: block; }
+[data-theme="dark"] .mobile-menu .mobile-theme .i-moon { display: none; }
+/* Short screens (a phone on its side): tighter links so they stay clear of the buttons. */
+@media (max-height: 520px) { .mobile-menu { padding-top: 68px; } .mobile-menu > a { padding: 6px 0; font-size: 21px; } .mobile-actions { bottom: calc(16px + env(safe-area-inset-bottom, 0px)); } }
+.mobile-menu .mobile-theme, .mobile-menu .mobile-talk { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; height: 44px; margin: 0; padding: 0 20px; border-radius: 100px; border: 1px solid rgba(255,255,255,0.55); background: linear-gradient(135deg, rgba(255,255,255,0.44), rgba(255,255,255,0.18)); -webkit-backdrop-filter: blur(10px) saturate(160%); backdrop-filter: blur(10px) saturate(160%); box-shadow: 0 0 0 1px rgba(20,20,40,0.05), 0 8px 28px rgba(20,20,40,0.10); color: var(--ds-ink); font: 500 15px/1 var(--ds-font-body); letter-spacing: 0; text-decoration: none; cursor: pointer; }
+[data-theme="dark"] .mobile-menu { background: rgba(23,12,20,0.84); }
+[data-theme="dark"] .mobile-menu > a, [data-theme="dark"] .mobile-close { color: #F5F0EE; }
+.mobile-menu .mobile-talk:hover { color: var(--ds-ink); opacity: 1; }
+[data-theme="dark"] .mobile-menu .mobile-theme, [data-theme="dark"] .mobile-menu .mobile-talk, [data-theme="dark"] .mobile-menu .mobile-talk:hover { color: #F5F0EE; border-color: rgba(255,255,255,0.20); background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03)); box-shadow: none; }
+.sys-page .mobile-menu { --menu-edge: 32px; }
+@media (max-width: 768px) {
+  .site-nav, .case-page .site-nav { padding: 0 20px; }
+  .sys-page .site-nav { padding: 0 32px; }
+  .site-nav .nav-center, .theme-toggle { display: none; }
+  .site-nav .hamburger { display: flex; }
+  /* No "Let's talk" in the phone top bar: Contact is in the menu. */
+  .site-nav .btn-sm.btn-dark { display: none; }
+}
+
+/* ── Buttons: the two looks, 40px (44px on phones) ───────────────────────── */
+.btn-primary, .btn-outline, .exp-show-more-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box;
+  height: 40px; padding: 0 20px; border-radius: var(--ds-r-pill); border: 1px solid transparent;
+  font: 500 15px/1 var(--ds-font-body); text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.btn-primary { color: #fff; background: linear-gradient(135deg, rgba(30,30,36,0.97), rgba(14,14,18,0.96)); border-color: rgba(255,255,255,0.14); box-shadow: 0 10px 28px rgba(20,20,40,0.18); }
+.btn-primary:hover { color: #fff; background: linear-gradient(135deg, rgba(54,54,64,0.98), rgba(30,30,36,0.98)); }
+.btn-outline, .exp-show-more-btn { color: var(--ds-ink); background: linear-gradient(135deg, rgba(255,255,255,0.60), rgba(255,255,255,0.30)); border-color: rgba(20,20,40,0.12); box-shadow: var(--ds-shadow-btn); }
+.btn-outline:hover, .exp-show-more-btn:hover { color: var(--ds-ink); background: rgba(255,255,255,0.88); border-color: rgba(20,20,40,0.2); }
+@media (max-width: 768px) { .btn-primary, .btn-outline, .exp-show-more-btn { height: 44px; } }
+
+/* ── Icons (same rules as design-system.css, kept here for old markup) ───── */
+svg.ds-icon { flex: none; }
+
+/* ── Footer: the same clean dark footer on every page ────────────────────── */
+.site-foot { position: relative; z-index: 1; padding: 104px var(--ds-edge) 36px; color: #fff; background: linear-gradient(180deg, var(--ds-dark) 0%, var(--ds-dark-deep) 100%); font-family: var(--ds-font-body); }
+.site-foot .foot-top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 80px; align-items: start; }
+.site-foot .foot-title { font-family: var(--ds-font-display); font-size: clamp(28px, 3.4vw, 48px); font-weight: 500; letter-spacing: -0.04em; line-height: 1.08; color: #fff; max-width: 15em; margin: 0 0 24px; text-wrap: balance; }
+/* One plain text link to get in touch, not a button. */
+.site-foot .foot-talk { display: inline-flex; align-items: center; gap: 8px; padding: 8px 0 6px; font: 500 18px/1.2 var(--ds-font-body); color: #fff; text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.45); transition: border-color 0.2s; }
+.site-foot .foot-talk:hover, .site-foot .foot-talk:focus-visible { border-bottom-color: #fff; }
+.site-foot .foot-talk svg { transition: transform 0.25s; }
+.site-foot .foot-talk:hover svg { transform: translate(2px, -2px); }
+.site-foot .foot-links { display: flex; gap: 80px; padding-top: 10px; }
+.site-foot .foot-col-label { font-size: 12px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: rgba(255,255,255,0.56); margin: 0 0 14px; }
+.site-foot .foot-col ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.site-foot .foot-col a { position: relative; display: inline-block; padding: 4px 0; font-size: 15px; font-weight: 500; color: rgba(255,255,255,0.9); text-decoration: none; transition: color 0.2s; }
+.site-foot .foot-col a::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.25s; }
+.site-foot .foot-col a:hover { color: #fff; }
+.site-foot .foot-col a:hover::after, .site-foot .foot-col a:focus-visible::after { transform: scaleX(1); }
+.site-foot .foot-bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; margin-top: 88px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,0.16); font-size: 13px; color: rgba(255,255,255,0.62); }
+.site-foot .foot-bottom p { margin: 0; color: inherit; font-size: inherit; }
+.site-foot .foot-up { display: inline-flex; align-items: center; gap: 6px; color: rgba(255,255,255,0.9); font-weight: 500; text-decoration: none; }
+.site-foot .foot-up:hover { color: #fff; }
+.site-foot .foot-up svg { transition: transform 0.25s; }
+.site-foot .foot-up:hover svg { transform: translateY(-3px); }
+.site-foot a:focus-visible { outline-color: #fff; }
+.case-page .site-foot { padding-left: max(40px, calc(50% - 596px)); padding-right: max(40px, calc(50% - 596px)); }
+@media (max-width: 768px) {
+  .site-foot, .case-page .site-foot { padding: 64px 32px 28px; }
+  .site-foot .foot-top { grid-template-columns: 1fr; gap: 40px; }
+  .site-foot .foot-title { margin-bottom: 18px; letter-spacing: -0.035em; }
+  .site-foot .foot-links { gap: 56px; padding-top: 0; }
+  .site-foot .foot-bottom { margin-top: 44px; flex-direction: column; align-items: flex-start; }
+}
+
+/* ═══ Case studies: own background, system everything else ════════════════ */
+/* Each page's accent names (bright blue, orange, brand reds, teal) now resolve to the one wine accent. */
+body.case-page {
+  --blue: var(--ds-accent-ink); --orange: var(--ds-accent-ink); --accent: var(--ds-accent-ink); --uob-red: var(--ds-accent-ink);
+  --cc-teal: var(--ds-accent-ink); --hvv: var(--ds-accent-ink); --hvv-soft: rgba(122,31,46,0.08);
+  --accent-light: rgba(122,31,46,0.06); --blue-tint: rgba(20,20,40,0.04); --gray-3: rgba(20,20,40,0.12);
+}
+.case-page h1, .case-page h2, .case-page h3, .case-page h4 { font-family: var(--ds-font-display); font-style: normal; letter-spacing: -0.02em; }
+.case-page h1 { font-weight: 500; letter-spacing: -0.045em; }
+.case-page h2 { font-weight: 500; letter-spacing: -0.04em; }
+/* The three coloured window buttons on mock browser frames become plain dots */
+.case-page :is(.uob-frame-dot, .vasa-dot, .cc-frame-dot, .pc-uob-dot, .pc-cc-dot) { background: rgba(20,20,40,0.16) !important; }
+.case-page #cursor-dot { background: var(--ds-accent-ink); }
+body.case-page { --radius: 14px; }
+.case-page .main-content { min-width: 0; }   /* stops wide galleries pushing the page sideways */
+
+/* Icons on case studies: one line weight, no tile or colour behind them */
+.case-page svg:not(.ds-icon)[viewBox="0 0 24 24"] { stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.case-page :is(.sec-tag-icon, .hiw-icon, .differently-icon, .contribution-icon, .nda-icon):nth-child(n),
+.case-page .hiw-panel[data-panel] .hiw-icon, .case-page .contribution-card:nth-child(n) .contribution-icon {
+  background: none; box-shadow: none; border: 0; border-radius: 0; color: var(--ds-ink);
+}
+.case-page :is(.hiw-icon, .contribution-icon, .differently-icon) { width: 24px; height: 24px; justify-content: flex-start; }
+.case-page :is(.hiw-icon, .contribution-icon, .differently-icon, .sec-tag-icon) svg { stroke: currentColor; }
+.case-page :is(.hiw-icon, .contribution-icon, .differently-icon) svg { width: 22px; height: 22px; stroke-width: 1.4; }
+.case-page .sec-tag-icon { width: 16px; height: 16px; }
+.case-page .sec-tag-icon svg { width: 16px; height: 16px; }
+
+/* Notices: neutral, with the wine accent for the link only */
+.case-page .nda-banner { background: rgba(20,20,40,0.04); border: 1px solid var(--ds-line); border-radius: var(--ds-r-card); }
+.case-page .nda-banner .ds-icon { width: 20px; height: 20px; margin-top: 1px; color: var(--ds-ink); }
+.case-page .nda-text { color: var(--ds-ink-2); }
+.case-page .nda-text strong { color: var(--ds-ink); }
+.case-page .nda-text a { color: var(--ds-accent-ink); }
+.case-page .differently-card { border: 1px solid var(--ds-line); background: rgba(20,20,40,0.03); }
+.case-page hr, .case-page .hiw-tab { border-color: var(--ds-line); }
+.case-page .hiw-tab.active { border-color: var(--ds-ink); }
+.case-page .cstack-layer-dot { background: rgba(20,20,40,0.10) !important; border-color: rgba(20,20,40,0.34) !important; }
+
+/* End-of-page links and buttons */
+.case-page :is(.case-footer > a:not([class]), .footer-back, .case-footer-link, .back-link) {
+  display: inline-flex; align-items: center; gap: 8px; font: 500 15px/1 var(--ds-font-body); color: var(--ds-ink); text-decoration: none; opacity: 0.86; transition: opacity 0.2s, gap 0.2s;
+}
+.case-page :is(.case-footer > a:not([class]), .footer-back, .case-footer-link, .back-link):hover { opacity: 1; gap: 10px; color: var(--ds-ink); }
+.case-page .footer-contact, .case-page :is(main, .main-content, .page-layout) .btn-sm.btn-dark {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; height: 40px; padding: 0 20px;
+  border-radius: var(--ds-r-pill); border: 1px solid rgba(255,255,255,0.14); font: 500 15px/1 var(--ds-font-body); text-decoration: none; color: #fff;
+  background: linear-gradient(135deg, rgba(30,30,36,0.97), rgba(14,14,18,0.96)); box-shadow: 0 10px 28px rgba(20,20,40,0.18); transition: background 0.2s;
+}
+.case-page .footer-contact:hover, .case-page :is(main, .main-content, .page-layout) .btn-sm.btn-dark:hover { background: linear-gradient(135deg, rgba(54,54,64,0.98), rgba(30,30,36,0.98)); color: #fff; }
+/* Slider arrows: the one round icon button */
+.case-page :is(.pf-nav-btn, .hiw-mobile-btn, .gallery-nav) {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: 50%;
+  background: rgba(255,255,255,0.9); border: 1px solid var(--ds-line); color: var(--ds-ink); box-shadow: none; cursor: pointer; transition: background 0.2s, border-color 0.2s;
+}
+.case-page :is(.pf-nav-btn, .hiw-mobile-btn, .gallery-nav):hover { background: #fff; border-color: rgba(20,20,40,0.3); color: var(--ds-ink); }
+.case-page :is(.pf-nav-btn, .hiw-mobile-btn, .gallery-nav) .ds-icon { width: 18px; height: 18px; stroke: currentColor; }
+@media (max-width: 768px) { .case-page .footer-contact, .case-page :is(main, .main-content, .page-layout) .btn-sm.btn-dark { height: 44px; } }
+
+/* ═══ Full-system pages (About, Projects) ═════════════════════════════════ */
+html:has(body.sys-page) { background: var(--ds-page); }
+body.sys-page { background: transparent; --page-bg: transparent; --card-bg: rgba(255,255,255,0.45); --white: rgba(255,255,255,0.6); --gray-3: var(--ds-line); --blue: var(--ds-ink); --orange: var(--ds-accent-ink); --lavender: rgba(255,255,255,0.6); }
+body.sys-page::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 30% at -4% 12%, rgba(150,70,45,0.50), transparent 74%),
+    radial-gradient(36% 28% at 104% 30%, rgba(122,31,46,0.46), transparent 74%),
+    radial-gradient(40% 30% at -6% 70%, rgba(74,30,58,0.50), transparent 74%),
+    radial-gradient(38% 28% at 106% 88%, rgba(122,31,46,0.36), transparent 74%),
+    linear-gradient(180deg, #F2E8DC 0%, #E6CFC2 45%, #D3BEC4 80%, #C6BCC6 100%);
+}
+.sys-page .section-box {
+  background: var(--ds-glass); border: 1px solid var(--ds-glass-edge); border-radius: var(--ds-r-box);
+  box-shadow: var(--ds-shadow-box); -webkit-backdrop-filter: var(--ds-blur); backdrop-filter: var(--ds-blur);
+}
+.sys-page h1, .sys-page h2 { font-family: var(--ds-font-display); font-weight: 500; letter-spacing: -0.04em; color: var(--ds-ink); }
+.sys-page h3, .sys-page h4 { font-family: var(--ds-font-display); font-weight: 600; letter-spacing: -0.02em; color: var(--ds-ink); }
+
+[data-theme="dark"] body.sys-page::before { background:
+  radial-gradient(40% 30% at -4% 12%, rgba(150,70,45,0.40), transparent 74%),
+  radial-gradient(36% 28% at 104% 30%, rgba(122,31,46,0.46), transparent 74%),
+  radial-gradient(40% 30% at -6% 70%, rgba(96,40,80,0.44), transparent 74%),
+  radial-gradient(38% 28% at 106% 88%, rgba(122,31,46,0.36), transparent 74%),
+  linear-gradient(180deg, #1C0F17 0%, #170C14 60%, #120A14 100%); }
+[data-theme="dark"] body.sys-page { --card-bg: rgba(255,255,255,0.06); --white: rgba(255,255,255,0.08); --lavender: rgba(255,255,255,0.10); }
+[data-theme="dark"] .sys-page .site-nav .nav-logo img { filter: brightness(0) invert(1); }
+[data-theme="dark"] .sys-page .site-nav .nav-pill, [data-theme="dark"] .sys-page .site-nav .btn-sm.btn-dark, [data-theme="dark"] .sys-page .theme-toggle,
+[data-theme="dark"] .sys-page .btn-outline, [data-theme="dark"] .sys-page .exp-show-more-btn {
+  background: linear-gradient(135deg, rgba(255,255,255,0.13), rgba(255,255,255,0.05)); border-color: rgba(255,255,255,0.20); color: #F5F0EE; box-shadow: 0 8px 28px rgba(0,0,0,0.30);
+}
+[data-theme="dark"] .sys-page .site-nav .nav-pill, [data-theme="dark"] .sys-page .site-nav .btn-sm.btn-dark, [data-theme="dark"] .sys-page .theme-toggle { background: linear-gradient(135deg, rgba(255,255,255,0.09), rgba(255,255,255,0.03)); }
+[data-theme="dark"] .sys-page .site-nav .nav-pill a { color: #F5F0EE; }
+[data-theme="dark"] .sys-page .site-nav .nav-pill a:hover, [data-theme="dark"] .sys-page .site-nav .nav-pill a.is-current { background: rgba(255,255,255,0.16); color: #fff !important; }
+[data-theme="dark"] .sys-page .site-nav .btn-sm.btn-dark:hover, [data-theme="dark"] .sys-page .theme-toggle:hover, [data-theme="dark"] .sys-page .btn-outline:hover, [data-theme="dark"] .sys-page .exp-show-more-btn:hover { background: rgba(255,255,255,0.22); color: #fff; }
+[data-theme="dark"] .sys-page .btn-primary { background: #fff; color: #1E1E22; border-color: #fff; box-shadow: none; }
+[data-theme="dark"] .sys-page .btn-primary:hover { background: rgba(255,255,255,0.86); color: #1E1E22; }
+[data-theme="dark"] .sys-page .site-nav .hamburger span { background: #F5F0EE; }
+.sys-page .site-foot { margin-top: 40px; background: linear-gradient(180deg, rgba(36,18,31,0) 0%, #24121F 96px, #190B15 100%); }
+[data-theme="dark"] .sys-page .site-foot { background: linear-gradient(180deg, rgba(10,4,8,0) 0%, #0A0408 100%); }

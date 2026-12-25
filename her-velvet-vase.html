@@ -6,7 +6,7 @@
   <title>Her Velvet Vase — Eeza Sheren</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -26,7 +26,7 @@
     }
 
     html { scroll-behavior: smooth; }
-    h1, h2, h3, h4 { font-family: 'Bricolage Grotesque', sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Space Grotesk', sans-serif; }
 
     body {
       font-family: 'Inter', sans-serif;
@@ -467,39 +467,46 @@
       .cs-section > div[style] { grid-template-columns: 1fr !important; gap: 20px !important; padding: 24px 20px !important; }
     }
   </style>
+  <link rel="stylesheet" href="design-system.css" />
+  <link rel="stylesheet" href="site.css" />
 </head>
-<body>
+<body class="case-page">
 
 <div id="cursor-dot"></div>
 
 <!-- NAV -->
-<nav>
-  <a href="index.html" class="nav-logo">
-    <img src="logo.png" alt="Eezasheren" style="height:32px;width:auto;display:block;" />
-  </a>
-  <div class="nav-center">
-    <ul class="nav-pill">
-      <li><a href="index.html">Home</a></li>
-      <li><a href="index.html#projects">Projects</a></li>
-      <li><a href="about.html">About</a></li>
-    </ul>
+<nav class="site-nav">
+    <a href="index.html" class="nav-logo">
+      <img src="logo.png" alt="Eezasheren" />
+    </a>
+    <div class="nav-center">
+      <ul class="nav-pill">
+        <li><a href="index.html#work" class="is-current" aria-current="page">Work</a></li>
+        <li><a href="about.html">About</a></li>
+        <li><a href="index.html#method">Experience</a></li>
+        <li><a href="index.html#blog">Blog</a></li>
+      </ul>
+    </div>
+    <div class="nav-right">
+      <a href="mailto:eezasheren@gmail.com" class="btn-sm btn-dark">Let's talk</a>
+      <button class="hamburger" onclick="document.querySelector('.mobile-menu').classList.add('open')" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <div class="mobile-menu">
+    <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')" aria-label="Close menu">✕</button>
+    <a href="index.html#work" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Work</a>
+    <a href="about.html" onclick="document.querySelector('.mobile-menu').classList.remove('open')">About</a>
+    <a href="index.html#method" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Experience</a>
+    <a href="index.html#blog" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Blog</a>
+    <div class="mobile-actions">
+      <a href="mailto:eezasheren@gmail.com" class="mobile-talk" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Let's talk</a>
+    </div>
   </div>
-  <div class="nav-right">
-    <a href="mailto:eezasheren@gmail.com" class="btn-sm btn-dark">Let's Talk</a>
-    <button class="hamburger" onclick="document.querySelector('.mobile-menu').classList.add('open')" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
 
 <!-- MOBILE MENU -->
-<div class="mobile-menu">
-  <button class="mobile-close" onclick="document.querySelector('.mobile-menu').classList.remove('open')">✕</button>
-  <a href="index.html#work" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Work</a>
-  <a href="about.html" onclick="document.querySelector('.mobile-menu').classList.remove('open')">About</a>
-  <a href="index.html#method" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Experience</a>
-  <a href="index.html#contact" onclick="document.querySelector('.mobile-menu').classList.remove('open')">Contact</a>
-</div>
 
 <div class="page-layout">
 
@@ -797,10 +804,10 @@
           <img loading="lazy" src="images/wix/e32d93b13e-7b9800.png" alt="Usability test result — Checkout" />
           <img loading="lazy" src="images/wix/a8e027fd88-2620a2.png" alt="Usability test result — Sign Up" />
           <button class="gallery-nav prev" aria-label="Previous">
-            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-left"/></svg>
           </button>
           <button class="gallery-nav next" aria-label="Next">
-            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-right"/></svg>
           </button>
           <span class="gallery-counter">1 / 5</span>
         </div>
@@ -833,10 +840,10 @@
           <img loading="lazy" src="images/wix/1af6038203-b33512.png" alt="Wireframe screen 5" />
           <img loading="lazy" src="images/wix/487a365c46-5faf2e.png" alt="Wireframe screen 6" />
           <button class="gallery-nav prev" aria-label="Previous">
-            <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+            <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-left"/></svg>
           </button>
           <button class="gallery-nav next" aria-label="Next">
-            <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+            <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-right"/></svg>
           </button>
           <span class="gallery-counter">1 / 6</span>
         </div>

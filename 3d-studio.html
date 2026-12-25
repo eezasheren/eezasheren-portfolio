@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>3D element studio</title>
+<style>
+  :root { --ink: #16181D; --muted: #5B616E; --line: #E3E5E9; --soft: #F4F5F7; --accent: #1E6BFF; --accent-soft: #E8F0FF; --danger: #B3261E; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; font-family: Inter, -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 14px; color: var(--ink); background: #FAFAF8; display: flex; overflow: hidden; }
+  button, select, input { font: inherit; color: inherit; }
+
+  #stage { position: relative; flex: 1; min-width: 0; }
+  #stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  .top { position: absolute; left: 20px; right: 20px; top: 16px; display: flex; align-items: center; gap: 12px; pointer-events: none; }
+  .top > * { pointer-events: auto; }
+  .brand { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; margin-right: auto; }
+  .hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(22,24,29,0.86); color: #fff; font-size: 13px; padding: 8px 14px; border-radius: 999px; pointer-events: none; white-space: nowrap; max-width: calc(100% - 32px); overflow: hidden; text-overflow: ellipsis; }
+
+  .seg { display: inline-flex; background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; box-shadow: 0 1px 2px rgba(22,24,29,0.06); }
+  .seg button { border: 0; background: transparent; padding: 7px 12px; border-radius: 7px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; }
+  .seg button[aria-pressed=true] { background: var(--ink); color: #fff; }
+  .seg button:hover:not([aria-pressed=true]) { background: var(--soft); color: var(--ink); }
+
+  aside { width: 372px; flex-shrink: 0; background: #fff; border-left: 1px solid var(--line); display: flex; flex-direction: column; }
+  .tabs { display: flex; gap: 4px; padding: 12px 16px 0; border-bottom: 1px solid var(--line); }
+  .tabs button { border: 0; background: none; padding: 10px 10px 12px; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--ink); }
+  .pane { flex: 1; overflow-y: auto; padding: 18px 16px 28px; display: none; flex-direction: column; gap: 14px; }
+  .pane.on { display: flex; }
+
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card h2 small { font-weight: 500; color: var(--muted); font-size: 12px; }
+  .fhead { display: flex; align-items: baseline; justify-content: space-between; }
+  .rand { border: 0; background: none; padding: 0; font: inherit; font-size: 12px; font-weight: 600; color: #1E6BFF; cursor: pointer; }
+  .rand:hover { text-decoration: underline; }
+  .f { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin: 14px 0 7px; }
+  .f:first-of-type { margin-top: 0; }
+  .note { font-size: 12px; line-height: 1.5; color: var(--muted); margin: 10px 0 0; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+  .btn { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 8px 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .btn:hover { background: var(--soft); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.primary:hover { background: #2B2F38; }
+  .btn.danger { color: var(--danger); }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  select, input[type=text] { width: 100%; border: 1px solid var(--line); border-radius: 9px; padding: 9px 10px; background: #fff; }
+  input[type=text]:disabled { background: var(--soft); color: var(--muted); }
+  input[type=range] { flex: 1; accent-color: var(--ink); }
+  input[type=color] { width: 34px; height: 34px; padding: 2px; border: 1px solid var(--line); border-radius: 9px; background: #fff; cursor: pointer; }
+  .val { font-size: 13px; font-weight: 600; min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 7px 11px; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  .chip:hover { background: var(--soft); }
+  .chip[aria-pressed=true] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .dot { width: 11px; height: 11px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18); flex-shrink: 0; }
+
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .tile { display: flex; align-items: center; gap: 9px; border: 1px solid var(--line); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer; text-align: left; min-width: 0; }
+  .tile:hover { background: var(--soft); }
+  .tile .dot { width: 18px; height: 18px; }
+  .tile span { min-width: 0; }
+  .tile b { display: block; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile i { display: block; font-style: normal; font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tile[aria-pressed=true] { border-color: var(--accent); background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--accent); }
+
+  .sw { width: 30px; height: 30px; border-radius: 50%; border: 0; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18); cursor: pointer; padding: 0; }
+  .sw[aria-pressed=true] { box-shadow: inset 0 0 0 1px rgba(0,0,0,0.18), 0 0 0 2px #fff, 0 0 0 4px var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 820px) { body { flex-direction: column; } aside { width: 100%; height: 52%; border-left: 0; border-top: 1px solid var(--line); } .brand { display: none; } }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas aria-label="3D elements stage"></canvas>
+  <div class="top">
+    <div class="brand">3D element studio</div>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" id="viewForm">Form</button>
+      <button type="button" id="viewGrid">Edit grid</button>
+    </div>
+  </div>
+  <div class="hint" id="hint"></div>
+</div>
+
+<aside>
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" data-tab="elements">Elements</button>
+    <button type="button" role="tab" data-tab="scene">Form &amp; play</button>
+    <button type="button" role="tab" data-tab="colours">Colours</button>
+    <button type="button" role="tab" data-tab="save">Save</button>
+  </div>
+
+  <div class="pane" id="tab-elements">
+    <div class="card">
+      <h2><span id="countH">Elements</span><small>Shift-click to select several</small></h2>
+      <div class="tiles" id="list"></div>
+      <div class="row" style="margin-top: 12px">
+        <button class="btn primary" id="add">+ New</button>
+        <button class="btn" id="surprise">Surprise me</button>
+        <button class="btn" id="selAll">Select all</button>
+      </div>
+    </div>
+    <div class="card" id="editor">
+      <h2><span id="editH">Edit</span></h2>
+      <label class="f" for="name">Name</label>
+      <input type="text" id="name" maxlength="30">
+      <label class="f" for="shape">Shape</label>
+      <div class="row"><select id="shape" style="flex: 1; width: auto"></select><button class="btn" id="shuffle" title="A new variation of this shape">Shuffle</button></div>
+      <div class="fhead"><label class="f">Colour</label><button class="rand" id="randColor" type="button" title="Give each selected element a random colour from your colour mix">Random</button></div>
+      <div class="row" id="swatches"></div>
+      <div class="fhead"><label class="f">Surface</label><button class="rand" id="randSurface" type="button" title="Give each selected element a random surface">Random</button></div>
+      <div class="chips" id="surfaces"></div>
+      <div class="fhead"><label class="f">Animation</label><button class="rand" id="randAnim" type="button" title="Give each selected element a random animation">Random</button></div>
+      <div class="chips" id="anims"></div>
+      <label class="f" for="speed">Speed</label>
+      <div class="row"><input type="range" id="speed" min="0.2" max="2.5" step="0.1"><span class="val" id="speedV"></span></div>
+      <div class="row" style="margin-top: 16px">
+        <button class="btn" id="dup">Duplicate</button>
+        <button class="btn danger" id="del">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-scene">
+    <div class="card">
+      <h2>Form</h2>
+      <div class="chips" id="forms"></div>
+      <div id="countWrap">
+        <label class="f" for="count">Number of pieces</label>
+        <div class="row"><input type="range" id="count" min="40" max="420" step="10"><span class="val" id="countV"></span></div>
+      </div>
+      <p class="note" id="formNote"></p>
+    </div>
+    <div class="card">
+      <h2>When the cursor is near</h2>
+      <div class="chips" id="hovers"></div>
+    </div>
+    <div class="card" id="wallCard">
+      <h2>Flip wall</h2>
+      <label class="f" for="wcols">Columns</label>
+      <div class="row"><input type="range" id="wcols" min="1" max="12" step="1"><span class="val" id="wcolsV"></span></div>
+      <label class="f" for="wrows">Rows</label>
+      <div class="row"><input type="range" id="wrows" min="1" max="14" step="1"><span class="val" id="wrowsV"></span></div>
+      <p class="note" id="wallTotal"></p>
+      <label class="f" for="wsize">Piece size</label>
+      <div class="row"><input type="range" id="wsize" min="0.5" max="1.6" step="0.05"><span class="val" id="wsizeV"></span></div>
+      <label class="f">Elements</label>
+      <div class="chips" id="wfill"></div>
+      <div id="wallElWrap"><label class="f" for="wallEl">Which element</label><select id="wallEl"></select></div>
+      <label class="f">When you click a piece</label>
+      <div class="chips" id="wclick"></div>
+      <p class="note">Pieces float in place. A clicked piece slowly turns away and a new element turns in.</p>
+      <div class="row" style="margin-top: 14px"><button class="btn" id="resetWall">Start again</button></div>
+    </div>
+    <div class="card" id="boxCard">
+      <h2>Float box play</h2>
+      <label class="f">When you click a piece</label>
+      <div class="chips" id="clicks"></div>
+      <label class="f">When you drag</label>
+      <div class="chips" id="drags"></div>
+      <label class="f">Movement</label>
+      <div class="chips" id="gravity"></div>
+      <label class="f" for="psize">Piece size</label>
+      <div class="row"><input type="range" id="psize" min="0.5" max="2" step="0.05"><span class="val" id="psizeV"></span></div>
+      <p class="note">Pieces keep this size as they multiply, so the box slowly fills up. Multiplying stops when it is full.</p>
+      <div class="row" style="margin-top: 14px"><button class="btn" id="resetBox">Start again</button></div>
+    </div>
+    <div class="card">
+      <h2>Background</h2>
+      <div class="row"><input type="color" id="bg" aria-label="Background colour"><span class="note" style="margin: 0">Match this to the page the elements will sit on.</span></div>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-colours">
+    <div class="card">
+      <h2>Theme</h2>
+      <div class="chips" id="themes"></div>
+      <p class="note">A theme recolours every element from one small set of colours.</p>
+    </div>
+    <div class="card">
+      <h2>Colours in the mix</h2>
+      <div class="row" id="mix"></div>
+      <div class="row" style="margin-top: 12px"><button class="btn primary" id="shuffleC">Shuffle colours</button></div>
+      <p class="note">Change, add or remove colours to make your own mix. Shuffle deals the mix out at random: to the selected elements if several are selected, otherwise to all.</p>
+    </div>
+  </div>
+
+  <div class="pane" id="tab-save">
+    <div class="card">
+      <h2>Your library</h2>
+      <div class="row">
+        <button class="btn primary" id="export">Export</button>
+        <button class="btn" id="import">Import</button>
+        <button class="btn danger" id="reset">Starter set</button>
+        <input type="file" id="file" accept="application/json,.json" hidden>
+      </div>
+      <p class="note">Changes save in this browser as you work. Export gives you a file to keep with the site, so the same elements, form and interactions can be used on your pages.</p>
+    </div>
+  </div>
+</aside>
+
+<script type="module">
+import { SHAPES, SURFACES, ANIMS, PALETTE, THEMES, starterLibrary } from './3d/elements.js';
+import { Stage, FORMS, HOVERS, CLICKS, DRAGS, DEFAULT_SCENE, WALL_FILLS, WALL_CLICKS } from './3d/stage.js';
+
+const KEY = '3d-studio-library-v1';
+const $ = id => document.getElementById(id);
+const uid = () => 'e' + Math.random().toString(36).slice(2, 9);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+function valid(l) { return l && Array.isArray(l.elements) && l.elements.every(e => e && typeof e.id === 'string' && SHAPES[e.shape]); }
+let lib;
+try { lib = JSON.parse(localStorage.getItem(KEY)); } catch (e) { lib = null; }
+if (!valid(lib)) lib = starterLibrary();
+// Names the studio gave an element by itself. If one no longer matches the element's shape (for example a new
+// element switched from Bubbles to Cylinder), it is renamed after the shape. Names you typed yourself are left alone.
+const AUTO_NAMES = { 'New element': '', Bubbles: 'bubbles', Pebble: 'pebble', Pixels: 'pixel', Burst: 'burst', Chain: 'chain', Splash: 'spiky', Star: 'star', Heart: 'heart', Flower: 'flower', Ring: 'ring', Toggle: 'toggle', Cursor: 'cursor', Button: 'button', Chat: 'chat', Plus: 'cross', Cube: 'cube' };
+Object.entries(SHAPES).forEach(([id, sh]) => { AUTO_NAMES[sh.label] = id; });
+function fixNames(list) { list.forEach(e => { if (e.name in AUTO_NAMES && AUTO_NAMES[e.name] !== e.shape && SHAPES[e.shape]) e.name = SHAPES[e.shape].label; }); }
+fixNames(lib.elements);
+const scene = () => (lib.scene = { ...DEFAULT_SCENE, ...(lib.scene || {}) });
+
+let selected = lib.elements[0] ? lib.elements[0].id : null;
+let multi = new Set(selected ? [selected] : []);
+// Normal click selects one element; Shift, Cmd or Ctrl click adds or removes one.
+function pickEl(id, ev) {
+  if (ev && (ev.shiftKey || ev.metaKey || ev.ctrlKey)) {
+    if (multi.has(id) && multi.size > 1) multi.delete(id); else multi.add(id);
+    selected = multi.has(id) ? id : [...multi][0];
+  } else { multi = new Set([id]); selected = id; }
+  stage.select([...multi]); renderPanel();
+}
+const sel = () => lib.elements.filter(e => multi.has(e.id));
+const cur = () => lib.elements.find(e => e.id === selected);
+
+const stage = new Stage(document.querySelector('#stage canvas'), { onSelect: pickEl, onMode: renderMode });
+window.__stage = stage;
+
+function save() { const clean = { ...lib, elements: lib.elements.map(({ _mat, _deep, ...e }) => e) }; localStorage.setItem(KEY, JSON.stringify(clean)); return clean; }
+function commit() {
+  multi = new Set(lib.elements.filter(e => multi.has(e.id)).map(e => e.id));
+  if (selected && !multi.size) multi.add(selected);
+  save(); stage.setLibrary(lib); stage.select([...multi]); renderPanel();
+}
+
+// ---- Tabs ----
+function showTab(name) {
+  document.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === name));
+  document.querySelectorAll('.pane').forEach(p => p.classList.toggle('on', p.id === 'tab-' + name));
+}
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+
+// ---- View and hint ----
+function renderMode(mode = stage.mode) {
+  $('viewForm').setAttribute('aria-pressed', mode === 'form'); $('viewGrid').setAttribute('aria-pressed', mode === 'grid');
+  $('viewForm').textContent = FORMS[scene().form];
+  const s = scene();
+  $('hint').textContent = mode === 'grid' ? 'Click an element to edit it. Shift-click to select several.'
+    : s.form === 'box' ? ({ multiply: 'Click a piece to multiply it.', pop: 'Click a piece to pop it.', crack: 'Click a piece to crack it.', jump: 'Click a piece to make it jump.', none: 'Move the cursor through the pieces.' })[s.click] + (s.drag === 'fling' ? ' Drag one to throw it.' : ' Drag to stir.')
+    : s.form === 'wall' ? ({ random: 'Click a piece to change it.', all: 'Click a piece to change them all.', none: 'Move the cursor over the pieces.' })[s.wallClick] + ' Use Edit grid to edit.'
+    : 'Click to open into a grid. Drag to spin.';
+}
+$('viewForm').addEventListener('click', () => stage.setMode('form'));
+$('viewGrid').addEventListener('click', () => stage.setMode('grid'));
+
+function chips(host, items, active, onPick) {
+  host.innerHTML = '';
+  items.forEach(([id, label, color]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', id === active);
+    if (color) { const d = document.createElement('span'); d.className = 'dot'; d.style.background = color; b.append(d); }
+    b.append(label);
+    b.addEventListener('click', ev => onPick(id, ev));
+    host.append(b);
+  });
+}
+
+// ---- Colours ----
+const themeColors = () => lib.theme === 'custom' && lib.custom?.length ? lib.custom : (THEMES[lib.theme] || THEMES.all).colors;
+// Deal colours out evenly, in random order.
+function deal(targets, cols) {
+  const bag = targets.map((_, i) => cols[i % cols.length]);
+  for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [bag[i], bag[j]] = [bag[j], bag[i]]; }
+  targets.forEach((e, i) => e.color = bag[i]);
+}
+function setCustom(cols) { lib.custom = cols; lib.theme = 'custom'; }
+function renderMix() {
+  const host = $('mix'), cols = themeColors(); host.innerHTML = '';
+  cols.forEach((c, i) => {
+    const inp = document.createElement('input');
+    inp.type = 'color'; inp.value = c; inp.setAttribute('aria-label', 'Mix colour ' + (i + 1));
+    inp.addEventListener('change', () => {
+      const next = [...cols]; next[i] = inp.value.toUpperCase();
+      lib.elements.forEach(e => { if (e.color.toLowerCase() === c.toLowerCase()) e.color = next[i]; });
+      setCustom(next); commit();
+    });
+    host.append(inp);
+  });
+  const add = document.createElement('button'); add.type = 'button'; add.className = 'btn'; add.textContent = '+ Add';
+  add.addEventListener('click', () => { const spare = PALETTE.filter(c => !cols.includes(c)); setCustom([...cols, spare.length ? pick(spare) : '#888888']); commit(); });
+  const rem = document.createElement('button'); rem.type = 'button'; rem.className = 'btn'; rem.textContent = 'Remove last'; rem.disabled = cols.length < 2;
+  rem.addEventListener('click', () => {
+    const gone = cols[cols.length - 1], next = cols.slice(0, -1);
+    lib.elements.forEach(e => { if (e.color.toLowerCase() === gone.toLowerCase()) e.color = pick(next); });
+    setCustom(next); commit();
+  });
+  host.append(add, rem);
+}
+function applyTheme(id) {
+  lib.theme = id;
+  const cols = themeColors(), main = cols.filter(c => c !== '#FFFFFF');
+  // White is an accent: roughly one element in six.
+  if (id !== 'all') lib.elements.forEach((e, i) => { e.color = i % 6 === 5 && cols.includes('#FFFFFF') ? '#FFFFFF' : main[i % main.length]; });
+  commit();
+}
+
+// ---- Scene ----
+function setScene(part) { Object.assign(scene(), part); save(); stage.setScene(part); renderScene(); renderMode(); }
+function renderScene() {
+  const s = scene(), box = s.form === 'box', wall = s.form === 'wall';
+  chips($('forms'), Object.entries(FORMS), s.form, id => { setScene({ form: id }); stage.setMode('form'); });
+  $('countWrap').hidden = box || wall; $('boxCard').hidden = !box; $('wallCard').hidden = !wall;
+  $('wcols').value = s.wallCols; $('wcolsV').textContent = s.wallCols; $('wrows').value = s.wallRows; $('wrowsV').textContent = s.wallRows;
+  $('wallTotal').textContent = s.wallCols * s.wallRows + ' pieces in all.';
+  $('wsize').value = s.wallSize; $('wsizeV').textContent = Math.round(s.wallSize * 100) + '%';
+  chips($('wfill'), Object.entries(WALL_FILLS), s.wallFill, id => setScene({ wallFill: id }));
+  chips($('wclick'), Object.entries(WALL_CLICKS), s.wallClick, id => setScene({ wallClick: id }));
+  $('wallElWrap').hidden = s.wallFill !== 'same';
+  $('wallEl').innerHTML = ''; lib.elements.forEach(e => { const o = document.createElement('option'); o.value = e.id; o.textContent = e.name; $('wallEl').appendChild(o); });
+  $('wallEl').value = lib.elements.some(e => e.id === s.wallEl) ? s.wallEl : (lib.elements[0] || {}).id;
+  $('count').value = s.count; $('countV').textContent = Math.max(s.count, lib.elements.length);
+  $('formNote').textContent = wall ? 'A tidy grid of floating pieces. Set it up with the options below.' : box ? 'One of each element floats inside a rounded box. Play with them using the options below.'
+    : 'Your elements are repeated to fill the shape. Fewer pieces are bigger; more pieces are smaller and denser.';
+  chips($('hovers'), Object.entries(HOVERS), s.hover, id => setScene({ hover: id }));
+  chips($('clicks'), Object.entries(CLICKS), s.click, id => setScene({ click: id }));
+  chips($('drags'), Object.entries(DRAGS), s.drag, id => setScene({ drag: id }));
+  chips($('gravity'), [['float', 'Float'], ['fall', 'Fall and pile up']], s.gravity ? 'fall' : 'float', id => setScene({ gravity: id === 'fall' }));
+  $('psize').value = s.size || 1; $('psizeV').textContent = Math.round((s.size || 1) * 100) + '%';
+  $('bg').value = lib.background;
+}
+$('count').addEventListener('input', () => setScene({ count: +$('count').value }));
+$('psize').addEventListener('input', () => { scene().size = +$('psize').value; save(); stage.setScene({ size: scene().size }); $('psizeV').textContent = Math.round(scene().size * 100) + '%'; });
+$('resetBox').addEventListener('click', () => stage.reset());
+$('resetWall').addEventListener('click', () => stage.reset());
+$('wcols').addEventListener('input', () => setScene({ wallCols: +$('wcols').value }));
+$('wrows').addEventListener('input', () => setScene({ wallRows: +$('wrows').value }));
+$('wallEl').addEventListener('change', () => setScene({ wallEl: $('wallEl').value }));
+$('wsize').addEventListener('input', () => { scene().wallSize = +$('wsize').value; save(); stage.setScene({ wallSize: scene().wallSize }); $('wsizeV').textContent = Math.round(scene().wallSize * 100) + '%'; });
+$('bg').addEventListener('input', () => { lib.background = $('bg').value; document.body.style.background = lib.background; save(); stage.setLibrary(lib); stage.select([...multi]); });
+
+// ---- Elements ----
+function renderPanel() {
+  const list = $('list'); list.innerHTML = '';
+  $('countH').textContent = lib.elements.length + ' elements';
+  lib.elements.forEach(e => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'tile'; b.setAttribute('aria-pressed', multi.has(e.id));
+    const d = document.createElement('span'); d.className = 'dot'; d.style.background = e.color;
+    const t = document.createElement('span'), n = document.createElement('b'), k = document.createElement('i');
+    n.textContent = e.name; k.textContent = SHAPES[e.shape].label + ' · ' + (SURFACES[e.surface] || SURFACES.glossy).label;
+    t.append(n, k); b.append(d, t);
+    b.addEventListener('click', ev => pickEl(e.id, ev));
+    list.append(b);
+  });
+  chips($('themes'), [...Object.entries(THEMES).map(([k, v]) => [k, v.label, v.colors[0]]), ...(lib.custom?.length ? [['custom', 'My mix', lib.custom[0]]] : [])], lib.theme || 'all', applyTheme);
+  renderMix(); renderScene();
+
+  const e = cur();
+  $('editor').hidden = !e;
+  if (!e) return;
+  const many = multi.size > 1;
+  $('editH').textContent = many ? 'Edit ' + multi.size + ' selected' : 'Edit ' + e.name;
+  $('name').disabled = many; $('dup').disabled = many;
+  $('del').textContent = many ? 'Delete ' + multi.size : 'Delete';
+  if (many) $('name').value = multi.size + ' elements'; else if (document.activeElement !== $('name')) $('name').value = e.name;
+  $('shape').value = e.shape;
+  const sw = $('swatches'); sw.innerHTML = '';
+  themeColors().forEach(c => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'sw'; b.style.background = c; b.setAttribute('aria-label', 'Colour ' + c);
+    b.setAttribute('aria-pressed', sel().every(x => x.color.toLowerCase() === c.toLowerCase()));
+    b.addEventListener('click', () => { sel().forEach(x => x.color = c); commit(); });
+    sw.append(b);
+  });
+  const custom = document.createElement('input');
+  custom.type = 'color'; custom.value = e.color; custom.setAttribute('aria-label', 'Custom colour');
+  custom.addEventListener('input', () => { sel().forEach(x => x.color = custom.value); save(); stage.setLibrary(lib); stage.select([...multi]); });
+  custom.addEventListener('change', renderPanel);
+  sw.append(custom);
+  chips($('surfaces'), Object.entries(SURFACES).map(([k, v]) => [k, v.label]), sel().every(x => x.surface === e.surface) ? e.surface : null, k => { sel().forEach(x => x.surface = k); commit(); });
+  chips($('anims'), Object.entries(ANIMS).map(([k, v]) => [k, v.label]), sel().every(x => x.anim === e.anim) ? e.anim : null, k => { sel().forEach(x => x.anim = k); commit(); });
+  $('speed').value = e.speed || 1; $('speedV').textContent = (e.speed || 1).toFixed(1) + '×';
+}
+
+Object.entries(SHAPES).forEach(([k, v]) => $('shape').add(new Option(v.label, k)));
+$('name').addEventListener('input', () => { const e = cur(); if (e && multi.size === 1) { e.name = $('name').value || 'Untitled'; save(); renderPanel(); } });
+// Random: each selected element gets its own random pick (never Still for the animation), so Select all + Random mixes the whole set.
+$('randColor').addEventListener('click', () => { if (!cur()) return; const o = themeColors(); sel().forEach(x => { const rest = o.filter(c => c.toLowerCase() !== String(x.color).toLowerCase()); x.color = pick(rest.length ? rest : o); }); commit(); });
+$('randSurface').addEventListener('click', () => { if (!cur()) return; const o = Object.keys(SURFACES); sel().forEach(x => { x.surface = pick(o.length > 1 ? o.filter(k => k !== x.surface) : o); }); commit(); });
+$('randAnim').addEventListener('click', () => { if (!cur()) return; const o = Object.keys(ANIMS).filter(k => k !== 'still'); sel().forEach(x => { x.anim = pick(o.filter(k => k !== x.anim)); }); commit(); });
+$('shape').addEventListener('change', () => { if (cur()) { sel().forEach(x => x.shape = $('shape').value); fixNames(sel()); commit(); } });
+$('shuffle').addEventListener('click', () => { if (cur()) { sel().forEach(x => x.seed = 1 + Math.floor(Math.random() * 9999)); commit(); } });
+$('speed').addEventListener('input', () => { if (cur()) { const v = +$('speed').value; sel().forEach(x => x.speed = v); $('speedV').textContent = v.toFixed(1) + '×'; save(); } });
+$('shuffleC').addEventListener('click', () => { deal(multi.size > 1 ? sel() : lib.elements, themeColors()); commit(); });
+
+function addElement(el) { lib.elements.push(el); selected = el.id; multi = new Set([el.id]); commit(); stage.setMode('grid'); }
+$('add').addEventListener('click', () => addElement({ id: uid(), name: 'New element', shape: 'bubbles', seed: 1 + Math.floor(Math.random() * 9999), color: themeColors()[0], surface: 'glossy', anim: 'spin', speed: 1 }));
+$('surprise').addEventListener('click', () => { const s = pick(Object.keys(SHAPES)); addElement({ id: uid(), name: SHAPES[s].label, shape: s, seed: 1 + Math.floor(Math.random() * 9999), color: pick(themeColors().filter(c => c !== '#16181D')), surface: pick(Object.keys(SURFACES)), anim: pick(Object.keys(ANIMS).filter(a => a !== 'still')), speed: 1 }); });
+$('dup').addEventListener('click', () => { const e = cur(); if (!e) return; const { _mat, _deep, ...rest } = e; addElement({ ...rest, id: uid(), name: e.name + ' copy' }); });
+$('del').addEventListener('click', () => {
+  const i = lib.elements.findIndex(e => e.id === selected); if (i < 0) return;
+  if (multi.size > 1 && !confirm('Delete ' + multi.size + ' elements?')) return;
+  lib.elements = lib.elements.filter(e => !multi.has(e.id));
+  selected = lib.elements[Math.min(i, lib.elements.length - 1)]?.id || null;
+  multi = new Set(selected ? [selected] : []); commit();
+});
+$('selAll').addEventListener('click', () => { multi = new Set(lib.elements.map(e => e.id)); if (!selected) selected = lib.elements[0]?.id || null; stage.select([...multi]); stage.setMode('grid'); renderPanel(); });
+
+// ---- Save ----
+$('export').addEventListener('click', () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(save(), null, 2)], { type: 'application/json' }));
+  a.download = '3d-library.json'; a.click(); URL.revokeObjectURL(a.href);
+});
+$('import').addEventListener('click', () => $('file').click());
+$('file').addEventListener('change', async () => {
+  const f = $('file').files[0]; if (!f) return;
+  try { const l = JSON.parse(await f.text()); if (!valid(l)) throw 0; lib = l; selected = lib.elements[0]?.id || null; multi = new Set(selected ? [selected] : []); commit(); }
+  catch (e) { alert('That file is not a 3D library exported from this studio.'); }
+  $('file').value = '';
+});
+$('reset').addEventListener('click', () => { if (confirm('Replace your elements with the starter set? Export first if you want to keep them.')) { lib = starterLibrary(); selected = lib.elements[0].id; multi = new Set([selected]); commit(); } });
+
+document.body.style.background = lib.background;
+stage.setLibrary(lib); stage.select([...multi]);
+showTab('elements'); renderMode(); renderPanel();
+</script>
+</body>
+</html>

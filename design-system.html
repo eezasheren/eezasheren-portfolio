@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <title>Design system — Eeza Sheren</title>
+  <script>try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-theme', 'dark'); } catch (e) {}</script>
+  <link rel="icon" href="favicon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="design-system.css" />
+  <style>
+    /* Styles for this reference page only. Everything shown in the examples comes from design-system.css. */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: var(--ds-font-body); color: var(--ds-ink); background: var(--ds-page); -webkit-font-smoothing: antialiased; }
+    .page-bg { position: fixed; inset: 0; z-index: -1; background:
+      radial-gradient(40% 30% at -4% 12%, rgba(150,70,45,0.50), transparent 74%),
+      radial-gradient(36% 28% at 104% 30%, rgba(122,31,46,0.46), transparent 74%),
+      radial-gradient(40% 30% at -6% 70%, rgba(74,30,58,0.50), transparent 74%),
+      radial-gradient(38% 28% at 106% 88%, rgba(60,28,50,0.48), transparent 74%),
+      linear-gradient(180deg, #F2E8DC 0%, #E6CFC2 45%, #D3BEC4 80%, #C6BCC6 100%); }
+    p, h1, h2, h3, ul { margin: 0; }
+    header.top { padding: 72px var(--ds-edge) 40px; }
+    header.top .ds-lead { max-width: 40em; margin-top: 16px; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+    main { display: grid; gap: var(--ds-space-7); padding: 0 var(--ds-gutter) var(--ds-space-9); }
+    .grid { display: grid; gap: var(--ds-space-5); }
+    .cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sub { margin: var(--ds-space-7) 0 var(--ds-space-4); }
+    .sub:first-of-type { margin-top: 0; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .note { margin-top: 12px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--ds-ink-2); background: rgba(20,20,40,0.06); padding: 2px 6px; border-radius: 6px; }
+    .ds-on-dark code { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.10); }
+
+    .swatch { border-radius: var(--ds-r-card); overflow: hidden; background: rgba(255,255,255,0.55); border: 1px solid rgba(255,255,255,0.85); }
+    .swatch i { display: block; height: 76px; border-bottom: 1px solid rgba(20,20,40,0.06); }
+    .swatch div { padding: 12px 14px 14px; display: grid; gap: 4px; }
+    .swatch b { font-size: 14px; font-weight: 600; }
+
+    .type-row { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 18px 0; border-bottom: 1px solid var(--ds-line); }
+    .type-row:first-of-type { border-top: 1px solid var(--ds-line); }
+    .type-row > div:first-child { display: grid; gap: 4px; }
+
+    .space-row { display: grid; grid-template-columns: 110px 60px minmax(0, 1fr); gap: 16px; align-items: center; padding: 7px 0; }
+    .space-row i { display: block; height: 12px; border-radius: 3px; background: var(--ds-ink); }
+
+    .radius-demo { height: 92px; background: rgba(255,255,255,0.6); border: 1px solid rgba(20,20,40,0.16); }
+    .tile { padding: 20px; border-radius: var(--ds-r-card); background: rgba(255,255,255,0.4); border: 1px solid rgba(255,255,255,0.8); display: grid; gap: 14px; align-content: start; }
+    .dark-panel { border-radius: var(--ds-r-box); padding: var(--ds-box-pad-y) var(--ds-box-pad-x); max-width: var(--ds-max); margin: 0 auto; width: 100%; }
+    .media-demo { height: 150px; background: linear-gradient(148deg, #0a1744, #1848b8); }
+    .rules { list-style: none; padding: 0; display: grid; gap: 10px; }
+    .rules li { position: relative; padding-left: 24px; }
+    .rules li::before { content: ''; position: absolute; left: 4px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--ds-accent-ink); }
+    .ds-on-dark .rules li::before { background: var(--ds-accent); }
+    /* this page in the dark theme */
+    [data-theme="dark"] .page-bg { background:
+      radial-gradient(40% 30% at -4% 12%, rgba(150,70,45,0.40), transparent 74%),
+      radial-gradient(36% 28% at 104% 30%, rgba(122,31,46,0.46), transparent 74%),
+      radial-gradient(40% 30% at -6% 70%, rgba(96,40,80,0.44), transparent 74%),
+      radial-gradient(38% 28% at 106% 88%, rgba(122,31,46,0.36), transparent 74%),
+      linear-gradient(180deg, #1C0F17 0%, #170C14 60%, #120A14 100%); }
+    [data-theme="dark"] code { color: rgba(255,255,255,0.8); background: rgba(255,255,255,0.10); }
+    [data-theme="dark"] .swatch, [data-theme="dark"] .tile { background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.14); }
+    [data-theme="dark"] .swatch i { border-bottom-color: rgba(255,255,255,0.10); }
+    [data-theme="dark"] .radius-demo { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.22); }
+    [data-theme="dark"] .rules li::before { background: var(--ds-accent); }
+    .icon-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px 24px; margin-bottom: 36px; }
+    .icon-cell { display: grid; gap: 4px; justify-items: start; align-content: start; padding: 18px 0 6px; border-top: 1px solid var(--ds-line); }
+    .icon-cell b { font-size: 14px; font-weight: 600; margin-top: 10px; }
+    @media (max-width: 900px) { .icon-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 560px) { .icon-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .theme-switch { position: fixed; top: 20px; right: 24px; z-index: 10; }
+    @media (max-width: 900px) { .cols-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cols-3 { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .cols-2 { grid-template-columns: 1fr; } .type-row { grid-template-columns: 1fr; gap: 8px; } header.top { padding-top: 48px; } }
+  </style>
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true"></div>
+
+  <button class="ds-btn ds-btn--secondary theme-switch" type="button" id="themeSwitch">Dark mode</button>
+
+  <header class="top">
+    <span class="ds-tag">Design system</span>
+    <h1 class="ds-display" style="margin-top:20px;">One set of rules<br />for the whole site.</h1>
+    <p class="ds-lead">Colour, type, spacing, corners and the shared parts. Every page uses these values and nothing else, so a button on the home page is the same button on a case study.</p>
+    <nav class="toc" aria-label="On this page">
+      <a class="ds-btn ds-btn--secondary" href="#colour">Colour</a>
+      <a class="ds-btn ds-btn--secondary" href="#type">Type</a>
+      <a class="ds-btn ds-btn--secondary" href="#spacing">Spacing</a>
+      <a class="ds-btn ds-btn--secondary" href="#corners">Corners</a>
+      <a class="ds-btn ds-btn--secondary" href="#buttons">Buttons</a>
+      <a class="ds-btn ds-btn--secondary" href="#icons">Icons</a>
+      <a class="ds-btn ds-btn--secondary" href="#tags">Tags</a>
+      <a class="ds-btn ds-btn--secondary" href="#surfaces">Boxes and cards</a>
+      <a class="ds-btn ds-btn--secondary" href="#patterns">Patterns</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ═══ COLOUR ═══ -->
+    <section class="ds-box" id="colour">
+      <div class="ds-section-head">
+        <span class="ds-tag">Colour</span>
+        <h2 class="ds-h2">Three text tones, one accent family.</h2>
+        <p class="ds-body">Teal, lavender, coral and lime are retired. Colour comes from the background gradient and from the blush and wine pair; everything else is neutral.</p>
+      </div>
+
+      <h3 class="ds-label sub">Text</h3>
+      <div class="grid cols-4">
+        <div class="swatch"><i style="background:#212121"></i><div><b>Ink</b><span class="ds-small">Headings, primary text, primary button</span><code>--ds-ink #212121</code></div></div>
+        <div class="swatch"><i style="background:#4A4D55"></i><div><b>Ink 2</b><span class="ds-small">Body text</span><code>--ds-ink-2 #4A4D55</code></div></div>
+        <div class="swatch"><i style="background:#5C5F68"></i><div><b>Ink 3</b><span class="ds-small">Dates, captions, labels</span><code>--ds-ink-3 #5C5F68</code></div></div>
+        <div class="swatch"><i style="background:#FFFFFF"></i><div><b>On dark</b><span class="ds-small">Text on the dark surface</span><code>--ds-on-dark #FFFFFF</code></div></div>
+      </div>
+
+      <h3 class="ds-label sub">Accent</h3>
+      <div class="grid cols-4">
+        <div class="swatch"><i style="background:#E3BDB4"></i><div><b>Blush</b><span class="ds-small">Highlights, button chip on hover</span><code>--ds-accent #E3BDB4</code></div></div>
+        <div class="swatch"><i style="background:#F0D6CF"></i><div><b>Blush tint</b><span class="ds-small">Mark behind a phrase</span><code>--ds-accent-soft #F0D6CF</code></div></div>
+        <div class="swatch"><i style="background:#7A1F2E"></i><div><b>Wine</b><span class="ds-small">The one coloured text: company names, labels, links</span><code>--ds-accent-ink #7A1F2E</code></div></div>
+        <div class="swatch"><i style="background:#2E9E6A"></i><div><b>Positive</b><span class="ds-small">Status dot only</span><code>--ds-positive #2E9E6A</code></div></div>
+      </div>
+
+      <h3 class="ds-label sub">Surfaces</h3>
+      <div class="grid cols-4">
+        <div class="swatch"><i style="background:#F6EDE9"></i><div><b>Page</b><span class="ds-small">Base under the gradient</span><code>--ds-page #F6EDE9</code></div></div>
+        <div class="swatch"><i style="background:linear-gradient(135deg, rgba(255,255,255,0.9), rgba(255,255,255,0.5)), #D9C3BD"></i><div><b>Glass</b><span class="ds-small">Boxes and cards, 50% to 22% white with blur</span><code>--ds-glass</code></div></div>
+        <div class="swatch"><i style="background:#24121F"></i><div><b>Dark</b><span class="ds-small">Dark stretches and the footer</span><code>--ds-dark #24121F</code></div></div>
+        <div class="swatch"><i style="background:#190B15"></i><div><b>Dark deep</b><span class="ds-small">Bottom of the footer</span><code>--ds-dark-deep #190B15</code></div></div>
+      </div>
+
+      <h3 class="ds-label sub">Dark mode · the same names, different values</h3>
+      <div class="cols-4">
+        <div class="swatch"><i style="background:#170C14"></i><div><b>Page</b><span class="ds-small">Base under the gradient</span><code>--ds-page #170C14</code></div></div>
+        <div class="swatch"><i style="background:linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.05)), #170C14"></i><div><b>Glass</b><span class="ds-small">Boxes and cards, 10% to 4% white with blur</span><code>--ds-glass</code></div></div>
+        <div class="swatch"><i style="background:#F5F0EE"></i><div><b>Ink</b><span class="ds-small">Headings and primary text turn warm white</span><code>--ds-ink #F5F0EE</code></div></div>
+        <div class="swatch"><i style="background:#CFC7C9"></i><div><b>Ink 2</b><span class="ds-small">Body text</span><code>--ds-ink-2 #CFC7C9</code></div></div>
+        <div class="swatch"><i style="background:#A69DA2"></i><div><b>Ink 3</b><span class="ds-small">Dates, captions, labels</span><code>--ds-ink-3 #A69DA2</code></div></div>
+        <div class="swatch"><i style="background:#EDB9AD"></i><div><b>Blush text</b><span class="ds-small">Replaces wine, which is unreadable on dark</span><code>--ds-accent-ink #EDB9AD</code></div></div>
+        <div class="swatch"><i style="background:#FFFFFF"></i><div><b>Primary button</b><span class="ds-small">White fill, dark text</span><code>.ds-btn--primary</code></div></div>
+        <div class="swatch"><i style="background:linear-gradient(135deg, rgba(255,255,255,0.20), rgba(255,255,255,0.10)), #170C14"></i><div><b>Secondary button</b><span class="ds-small">Clear glass, white text and outline</span><code>.ds-btn--secondary</code></div></div>
+      </div>
+      <ul class="rules" style="margin-top:24px;">
+        <li>Turn it on with <code>data-theme="dark"</code> on the <code>html</code> tag. Use the button at the top right of this page to preview every component in it.</li>
+        <li>Never write a colour value in a component. Use the names, and both themes follow.</li>
+      </ul>
+    </section>
+
+    <!-- ═══ TYPE ═══ -->
+    <section class="ds-box" id="type">
+      <div class="ds-section-head">
+        <span class="ds-tag">Type</span>
+        <h2 class="ds-h2">Seven styles. No in-between sizes.</h2>
+        <p class="ds-body">Space Grotesk for headings, Inter for everything else. Large headings are weight 500 with the letters set close; small headings are 600.</p>
+      </div>
+      <div class="type-row"><div><span class="ds-label">Display</span><code>.ds-display</code><span class="ds-small">40 to 64px · 500</span></div><p class="ds-display">Curious by nature.</p></div>
+      <div class="type-row"><div><span class="ds-label">Heading 2</span><code>.ds-h2</code><span class="ds-small">28 to 44px · 500</span></div><p class="ds-h2">Where I've worked.</p></div>
+      <div class="type-row"><div><span class="ds-label">Heading 3</span><code>.ds-h3</code><span class="ds-small">22px · 600</span></div><p class="ds-h3">UOB Singapore</p></div>
+      <div class="type-row"><div><span class="ds-label">Lead</span><code>.ds-lead</code><span class="ds-small">17px · 1.7</span></div><p class="ds-lead">The first paragraph of a section and quotes. I design products that help people move faster and make better decisions.</p></div>
+      <div class="type-row"><div><span class="ds-label">Body</span><code>.ds-body</code><span class="ds-small">15px · 1.6</span></div><p class="ds-body">Everything else that is a sentence: card descriptions, list details, supporting copy under a heading.</p></div>
+      <div class="type-row"><div><span class="ds-label">Small</span><code>.ds-small</code><span class="ds-small">13px · 1.5</span></div><p class="ds-small">Nov 2023 — Present · 4 min read · © 2026 Eeza Sheren</p></div>
+      <div class="type-row"><div><span class="ds-label">Label</span><code>.ds-label</code><span class="ds-small">12px · 600 · caps</span></div><p class="ds-label">Navigate</p></div>
+    </section>
+
+    <!-- ═══ SPACING ═══ -->
+    <section class="ds-box" id="spacing">
+      <div class="ds-section-head">
+        <span class="ds-tag">Spacing</span>
+        <h2 class="ds-h2">Nine steps, and one content line.</h2>
+        <p class="ds-body">Every gap is one of these steps. The logo, the hero text, box content and the footer all start on the same left edge: the 20px gutter plus the 32px box padding.</p>
+      </div>
+      <div class="grid cols-2">
+        <div>
+          <div class="space-row"><code>--ds-space-1</code><span class="ds-small">4px</span><i style="width:4px"></i></div>
+          <div class="space-row"><code>--ds-space-2</code><span class="ds-small">8px</span><i style="width:8px"></i></div>
+          <div class="space-row"><code>--ds-space-3</code><span class="ds-small">12px</span><i style="width:12px"></i></div>
+          <div class="space-row"><code>--ds-space-4</code><span class="ds-small">16px</span><i style="width:16px"></i></div>
+          <div class="space-row"><code>--ds-space-5</code><span class="ds-small">24px</span><i style="width:24px"></i></div>
+          <div class="space-row"><code>--ds-space-6</code><span class="ds-small">32px</span><i style="width:32px"></i></div>
+          <div class="space-row"><code>--ds-space-7</code><span class="ds-small">48px</span><i style="width:48px"></i></div>
+          <div class="space-row"><code>--ds-space-8</code><span class="ds-small">64px</span><i style="width:64px"></i></div>
+          <div class="space-row"><code>--ds-space-9</code><span class="ds-small">96px</span><i style="width:96px"></i></div>
+        </div>
+        <div class="tile">
+          <span class="ds-label">Where each step is used</span>
+          <ul class="rules ds-body">
+            <li>Screen edge to box: 20px (12px on phones)</li>
+            <li>Box edge to content: 32px sides, 48px top (20px and 24px on phones)</li>
+            <li>Between boxes: 48px</li>
+            <li>Tag to heading: 16px. Heading block to content: 32px</li>
+            <li>Between cards: 24px. Inside a card: 24px</li>
+            <li>Between buttons: 12px. Icon to label: 8px</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ CORNERS ═══ -->
+    <section class="ds-box" id="corners">
+      <div class="ds-section-head">
+        <span class="ds-tag">Corners</span>
+        <h2 class="ds-h2">Smaller as things nest.</h2>
+        <p class="ds-body">A corner is always smaller than the corner of the thing it sits in. Pills are only for things you press and for tags.</p>
+      </div>
+      <div class="grid cols-4">
+        <div><div class="radius-demo" style="border-radius:var(--ds-r-box)"></div><p class="ds-body note"><b>Box · 16px</b></p><code>--ds-r-box</code></div>
+        <div><div class="radius-demo" style="border-radius:var(--ds-r-card)"></div><p class="ds-body note"><b>Card · 14px</b></p><code>--ds-r-card</code></div>
+        <div><div class="radius-demo" style="border-radius:var(--ds-r-media)"></div><p class="ds-body note"><b>Image · 10px</b></p><code>--ds-r-media</code></div>
+        <div><div class="radius-demo" style="border-radius:var(--ds-r-pill)"></div><p class="ds-body note"><b>Pill</b></p><code>--ds-r-pill</code></div>
+      </div>
+    </section>
+
+    <!-- ═══ BUTTONS ═══ -->
+    <section class="ds-box" id="buttons">
+      <div class="ds-section-head">
+        <span class="ds-tag">Buttons</span>
+        <h2 class="ds-h2">Two sizes, two looks.</h2>
+        <p class="ds-body">40px everywhere. 46px only for the main action of the hero and the footer. On phones they grow to 44 and 48px so they stay easy to tap. One primary button per section; anything after that is secondary or a text link.</p>
+      </div>
+
+      <div class="grid cols-2">
+        <div class="tile">
+          <span class="ds-label">Standard · 40px</span>
+          <div class="row">
+            <a class="ds-btn ds-btn--primary" href="#buttons">View all projects <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-up-right"/></svg></a>
+            <a class="ds-btn ds-btn--secondary" href="#buttons">Download CV <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#download"/></svg></a>
+          </div>
+          <code>.ds-btn .ds-btn--primary</code><code>.ds-btn .ds-btn--secondary</code>
+        </div>
+        <div class="tile">
+          <span class="ds-label">Large · 46px · hero and footer only</span>
+          <div class="row">
+            <a class="ds-btn ds-btn--lg ds-btn--primary ds-btn--chip" href="#buttons">View my work <span class="ds-btn__chip" aria-hidden="true"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-up-right"/></svg></span></a>
+            <a class="ds-btn ds-btn--lg ds-btn--secondary" href="#buttons">Let's talk</a>
+          </div>
+          <code>.ds-btn--lg</code><code>.ds-btn--chip</code>
+        </div>
+        <div class="tile">
+          <span class="ds-label">Text link · third-level actions</span>
+          <div class="row" style="gap:28px;">
+            <a class="ds-link" href="#buttons">Read on Substack <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-up-right"/></svg></a>
+            <a class="ds-link ds-link--accent" href="#buttons">UOB Bank</a>
+          </div>
+          <code>.ds-link</code>
+        </div>
+        <div class="tile">
+          <span class="ds-label">Icon button · toggles and sliders</span>
+          <div class="row">
+            <button class="ds-icon-btn" type="button" aria-label="Open"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></button>
+            <button class="ds-icon-btn is-on" type="button" aria-label="Close"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-up"/></svg></button>
+            <button class="ds-icon-btn" type="button" aria-label="Next"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-right"/></svg></button>
+          </div>
+          <code>.ds-icon-btn</code>
+        </div>
+      </div>
+
+      <div class="tile" style="margin-top:24px;">
+        <span class="ds-label">Rules</span>
+        <ul class="rules ds-body">
+          <li>One action, one name. Email is "Let's talk" everywhere, never "Get in touch" in one place and "Contact" in another.</li>
+          <li>Icons say what will happen: the diagonal arrow leaves the page, the down arrow downloads a file, the chevron opens something in place. No icon when the button only scrolls.</li>
+          <li>The arrow chip is only on the large primary button.</li>
+          <li>All labels are sentence case and weight 500.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- On the dark surface -->
+    <section class="ds-on-dark dark-panel">
+      <div class="ds-section-head">
+        <span class="ds-label">On the dark surface</span>
+        <h2 class="ds-h2">The same buttons, flipped.</h2>
+        <p class="ds-body">Used by the footer. Primary becomes a white fill, secondary a clear outline, text turns white.</p>
+      </div>
+      <div class="row">
+        <a class="ds-btn ds-btn--lg ds-btn--primary ds-btn--chip" href="#buttons">Let's talk <span class="ds-btn__chip" aria-hidden="true"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#arrow-up-right"/></svg></span></a>
+        <a class="ds-btn ds-btn--lg ds-btn--secondary" href="#buttons">Download CV</a>
+        <a class="ds-link" href="#buttons" style="margin-left:12px;">Back to top</a>
+      </div>
+      <p class="ds-small note">Wrap the area in <code>.ds-on-dark</code>; the buttons need no extra classes.</p>
+    </section>
+
+    <!-- ═══ ICONS ═══ -->
+    <section class="ds-box" id="icons">
+      <div class="ds-section-head">
+        <span class="ds-tag">Icons</span>
+        <h2 class="ds-h2">One set, one line weight.</h2>
+        <p class="ds-body">Eighteen outline icons, all in <code>icons.svg</code>. No fills, no colour of their own: an icon takes the colour of the text beside it, in both themes.</p>
+      </div>
+      <div class="icon-grid">
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#arrow-up-right"/></svg><b>arrow-up-right</b><span class="ds-small">Leaves the page, or opens a project</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#arrow-up"/></svg><b>arrow-up</b><span class="ds-small">Back to top</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#arrow-down"/></svg><b>arrow-down</b><span class="ds-small">Scroll on</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#arrow-left"/></svg><b>arrow-left</b><span class="ds-small">Back to all projects</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#arrow-right"/></svg><b>arrow-right</b><span class="ds-small">Next case study</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg><b>chevron-down</b><span class="ds-small">Opens a row or shows more</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#chevron-up"/></svg><b>chevron-up</b><span class="ds-small">Closes a row</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#chevron-left"/></svg><b>chevron-left</b><span class="ds-small">Previous in a slider</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#chevron-right"/></svg><b>chevron-right</b><span class="ds-small">Next in a slider</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#download"/></svg><b>download</b><span class="ds-small">Download CV</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#clock"/></svg><b>clock</b><span class="ds-small">Reading time</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#lock"/></svg><b>lock</b><span class="ds-small">Content under NDA</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#moon"/></svg><b>moon</b><span class="ds-small">Switch to dark mode</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#sun"/></svg><b>sun</b><span class="ds-small">Switch to light mode</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#compass"/></svg><b>compass</b><span class="ds-small">Strategy</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#grid"/></svg><b>grid</b><span class="ds-small">Systems thinking</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#users"/></svg><b>users</b><span class="ds-small">Collaboration</span></div>
+        <div class="icon-cell"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#book"/></svg><b>book</b><span class="ds-small">Growth mindset</span></div>
+      </div>
+
+      <h3 class="ds-label sub">Sizes</h3>
+      <div class="grid cols-3">
+        <div class="tile"><span class="ds-label">Small · 12px</span><div class="row"><span class="ds-chip"><svg class="ds-icon ds-icon--xs" aria-hidden="true"><use href="icons.svg#clock"/></svg> 4 min read</span></div><code>.ds-icon .ds-icon--xs</code><span class="ds-small">Inside tags and chips</span></div>
+        <div class="tile"><span class="ds-label">Standard · 16px</span><div class="row"><a class="ds-btn ds-btn--secondary" href="#icons">Download CV <svg class="ds-icon" aria-hidden="true"><use href="icons.svg#download"/></svg></a></div><code>.ds-icon</code><span class="ds-small">Beside text in buttons and links</span></div>
+        <div class="tile"><span class="ds-label">Large · 22px</span><div class="row" style="align-items:flex-start;gap:14px;flex-wrap:nowrap;"><svg class="ds-icon ds-icon--lg" aria-hidden="true"><use href="icons.svg#compass"/></svg><div><p class="ds-row__title" style="font-weight:500;">Strategy</p><p class="ds-small">Finding the right problem to solve.</p></div></div><code>.ds-icon .ds-icon--lg</code><span class="ds-small">Leading a row in a list, on its own</span></div>
+      </div>
+      <ul class="rules" style="margin-top:24px;">
+        <li>No tile, circle or border around an icon. The coloured tiles (teal, coral, lavender) are retired.</li>
+        <li>The only shapes are real buttons: the round toggle on a list row, the theme switch, the arrow chip in the main button.</li>
+        <li>An icon never stands alone as a button without a label for screen readers.</li>
+        <li>Need a new icon? Draw it on the same 24px grid, outline only, and add it to <code>icons.svg</code>.</li>
+      </ul>
+    </section>
+
+    <!-- ═══ TAGS ═══ -->
+    <section class="ds-box" id="tags">
+      <div class="ds-section-head">
+        <span class="ds-tag">Tags</span>
+        <h2 class="ds-h2">Three small labels, three jobs.</h2>
+      </div>
+      <div class="grid cols-3">
+        <div class="tile"><span class="ds-label">Section tag</span><div class="row"><span class="ds-tag">Experience</span></div><p class="ds-small">Names a section. One per box, above the heading.</p><code>.ds-tag</code></div>
+        <div class="tile"><span class="ds-label">Chip</span><div class="row"><span class="ds-chip">Fintech</span><span class="ds-chip">Shipped</span><span class="ds-chip">4 min read</span></div><p class="ds-small">Small facts on a card. Always neutral, never coloured.</p><code>.ds-chip</code></div>
+        <div class="tile"><span class="ds-label">Mark</span><p class="ds-lead">She <span class="ds-mark">does not shy away from challenges</span> and takes them on.</p><p class="ds-small">One highlighted phrase per quote.</p><code>.ds-mark</code></div>
+      </div>
+    </section>
+
+    <!-- ═══ BOXES AND CARDS ═══ -->
+    <section class="ds-box" id="surfaces">
+      <div class="ds-section-head">
+        <span class="ds-tag">Boxes and cards</span>
+        <h2 class="ds-h2">Two layers of glass, never three.</h2>
+        <p class="ds-body">A box holds a section. A card sits inside a box. Nothing sits inside a card except its image and text.</p>
+      </div>
+      <div class="grid cols-2">
+        <a class="ds-card" href="#surfaces">
+          <span class="ds-card__media media-demo"></span>
+          <div class="row" style="margin-top:18px; gap:6px;"><span class="ds-chip">Fintech</span><span class="ds-chip">Shipped</span></div>
+          <h3 class="ds-h3" style="margin-top:10px;">Project card</h3>
+          <p class="ds-body" style="margin-top:6px;">Image, chips, title on one line, two lines of description. Every card in a row is the same height.</p>
+        </a>
+        <div class="tile">
+          <span class="ds-label">Values</span>
+          <ul class="rules ds-body">
+            <li>Box: glass 50% to 22% white, 22px blur, 16px corners. <code>.ds-box</code></li>
+            <li>Box over a dark stretch: 82% to 64% white so dark text stays readable. <code>.ds-box--over-dark</code></li>
+            <li>Card: glass 50% to 20% white, no blur of its own, 14px corners, 24px padding. <code>.ds-card</code></li>
+            <li>Image in a card: 10px corners. <code>.ds-card__media</code></li>
+            <li>Hover on a linked card: lifts 4px. Nothing else moves.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PATTERNS ═══ -->
+    <section class="ds-box" id="patterns">
+      <div class="ds-section-head">
+        <span class="ds-tag">Patterns</span>
+        <h2 class="ds-h2">How a section is put together.</h2>
+        <p class="ds-body">This box is the pattern: tag, heading, one line of context, all left aligned, then the content. Every section follows it.</p>
+      </div>
+
+      <h3 class="ds-label sub">Dated list</h3>
+      <div class="ds-rows">
+        <div class="ds-row"><span class="ds-small">Nov 2023 — Present</span><div><p class="ds-row__title">UI / UX Designer</p><p class="ds-row__sub">UOB Bank</p></div><button class="ds-icon-btn" type="button" aria-label="Open"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></button></div>
+        <div class="ds-row"><span class="ds-small">Feb — Sep 2023</span><div><p class="ds-row__title">UX Product Designer / Art Director</p><p class="ds-row__sub">CuriousCore</p></div><button class="ds-icon-btn" type="button" aria-label="Open"><svg class="ds-icon" aria-hidden="true"><use href="icons.svg#chevron-down"/></svg></button></div>
+      </div>
+
+      <h3 class="ds-label sub">Writing</h3>
+      <ul class="rules ds-body">
+        <li>A section opens with one heading and at most one sentence of context.</li>
+        <li>A paragraph on the home page is three lines or fewer. Detail goes on the page the section links to.</li>
+        <li>A testimonial is two sentences, with one marked phrase.</li>
+        <li>Numbers and outcomes before adjectives.</li>
+      </ul>
+    </section>
+
+  </main>
+  <script>
+    (function () {
+      var root = document.documentElement, btn = document.getElementById('themeSwitch');
+      function sync() { btn.textContent = root.getAttribute('data-theme') === 'dark' ? 'Light mode' : 'Dark mode'; }
+      btn.addEventListener('click', function () {
+        var dark = root.getAttribute('data-theme') !== 'dark';
+        if (dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+        try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
+</body>
+</html>
