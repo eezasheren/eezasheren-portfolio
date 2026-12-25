@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <title>Fidgets · Eeza Sheren</title>
-<!-- The words are set in Space Grotesk, the portfolio's heading font -->
+<!-- The ball's words are set in Space Grotesk, the portfolio's heading font; everything else in Outfit -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #000; }
   html, body {
@@ -18,7 +18,7 @@
     overflow: hidden;
     overscroll-behavior: none;
     -webkit-text-size-adjust: 100%;
-    font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-family: "Outfit", -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
   }
   canvas {
     display: block;
@@ -91,9 +91,10 @@
   .dock button:active { transform: scale(0.94); }
   .dock button.on { background: #fff; color: var(--bg); }
   .dock .g { display: flex; }
-  .dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dock svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .dock svg .f, .dropper svg .f { fill: currentColor; fill-opacity: 0.18; }
   [hidden] { display: none !important; }
-  .dock .l { font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
+  .dock .l { font-size: 10px; font-weight: 500; letter-spacing: 0.09em; text-transform: uppercase; opacity: 0.8; }
   .dock .sep { width: 1px; margin: 10px 4px; background: rgba(255,255,255,0.35); }
   .dock button.mute { width: 50px; }
   @media (max-width: 460px) { .dock button, .dock button.mute { width: 43px; height: 52px; } .dock .sep { margin: 10px 2px; } .dock .l { font-size: 8.5px; letter-spacing: 0.04em; } }   /* seven buttons on a phone */
@@ -130,7 +131,7 @@
   }
   .dropper button:active { transform: scale(0.92); }
   .dropper .sep { width: 1px; height: 24px; margin: 0 6px; background: rgba(255,255,255,0.35); }
-  .dropper svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .dropper svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
   .dropper .g { display: flex; }
 
   /* the versions of the bubble wrap: the same bar as the dropper, holding one button a version */
@@ -157,7 +158,7 @@
   .picker.hide { opacity: 0; visibility: hidden; pointer-events: none; }
   .picker-in { width: min(100%, 900px); }
   .picker .kicker { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
-  .picker h1 { margin: 0 0 22px; font: 500 clamp(30px, 5vw, 44px)/1.05 "Space Grotesk", sans-serif; letter-spacing: -0.035em; }
+  .picker h1 { margin: 0 0 22px; font: 400 clamp(32px, 5vw, 46px)/1.05 "Outfit", sans-serif; letter-spacing: -0.03em; }
   .picker-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
   .picker-grid button {
     appearance: none; margin: 0; padding: 0; text-align: left; font: inherit; color: inherit; cursor: pointer; overflow: hidden;
@@ -171,8 +172,9 @@
   .picker-grid .pic { display: block; width: 100%; aspect-ratio: 4 / 3; background: var(--pic) center / cover; color: var(--pic); }
   .picker-grid .pic svg { display: block; width: 100%; height: 100%; }
   .picker-grid .pic text { font-family: "Space Grotesk", sans-serif; font-weight: 500; fill: #fff; }
+  .picker-grid .pic-keys { background: #fff url(/ball/keys/keychain.jpg) 50% 91% / auto 200% no-repeat; }
   .picker-grid .pic-wrap { background-image: url(/ball/wrap/hearts-puffed.jpg); }
-  .picker-grid b { padding: 14px 16px 0; font: 500 19px/1.15 "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+  .picker-grid b { padding: 14px 16px 0; font: 500 19px/1.15 "Outfit", sans-serif; letter-spacing: -0.01em; }
   .picker-grid .d { padding: 5px 16px 16px; font-size: 13px; line-height: 1.4; color: rgba(255,255,255,0.72); }
   @media (max-width: 700px) {
     .picker-grid { grid-template-columns: repeat(2, 1fr); }
@@ -201,7 +203,7 @@
     background: rgba(20,14,20,0.42); border: 1px solid rgba(255,255,255,0.3);
     -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
   }
-  .hud .score { min-width: 26px; font: 500 20px/1 "Space Grotesk", sans-serif; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .hud .score { min-width: 26px; font: 500 20px/1 "Outfit", sans-serif; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
   .hud .bar { width: clamp(90px, 26vw, 200px); height: 4px; border-radius: 2px; background: rgba(255,255,255,0.25); overflow: hidden; }
   .hud .bar i { display: block; height: 100%; background: #fff; transform-origin: left; }
   .hud .bar.low i { background: #FFB4A8; }
@@ -213,7 +215,7 @@
     background: rgba(24,16,24,0.62); border: 1px solid rgba(255,255,255,0.28); box-shadow: 0 18px 44px rgba(0,0,0,0.3);
     -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
   }
-  .card h2 { margin: 0 0 8px; font: 500 24px/1.1 "Space Grotesk", sans-serif; letter-spacing: -0.03em; }
+  .card h2 { margin: 0 0 8px; font: 500 24px/1.1 "Outfit", sans-serif; letter-spacing: -0.02em; }
   .card.big h2 { font-size: 64px; letter-spacing: -0.05em; margin-bottom: 4px; }
   .card p { margin: 0 0 18px; font-size: 14px; line-height: 1.45; color: rgba(255,255,255,0.78); }
   .card .row { display: flex; gap: 8px; }
@@ -221,6 +223,21 @@
   .card button.main { background: #fff; border-color: #fff; color: #17171b; }
   .embed .hud, .embed .card { display: none; }
   .dock button.mute.off { color: rgba(255,255,255,0.6); }
+  /* On the white page (every fidget but the ball) the glass and its contents turn dark on light */
+  .light .dock, .light .dropper {
+    background: rgba(255,255,255,0.66); border-color: rgba(33,33,33,0.09);
+    box-shadow: 0 12px 32px rgba(60,40,50,0.12), inset 0 1px 0 rgba(255,255,255,0.9);
+  }
+  .light .dock button, .light .dropper button { color: #212121; }
+  .light .dock button.on, .light .dropper.chips button.on { background: #212121; color: #fff; }
+  .light .dock .sep, .light .dropper .sep { background: rgba(33,33,33,0.14); }
+  .light .dock button.mute.off { color: rgba(33,33,33,0.4); }
+  .light .dropper.chips button i { box-shadow: inset 0 0 0 1px rgba(33,33,33,0.16); }
+  .light #hint { color: rgba(33,33,33,0.55); }
+  .light .hud .play { background: #212121; color: #fff; }
+  .light .hud .stats { background: rgba(33,33,33,0.9); border-color: transparent; }
+  .light .card { background: rgba(33,33,33,0.92); }
+  .light .picker { background: rgba(22,16,22,0.8); }
   /* Filling another page (?embed, the portfolio's password page): no controls, just the ball */
   .embed .dock, .embed .dropper, .embed .picker { display: none; }
   .embed #hint { top: calc(26px + env(safe-area-inset-top)); font-size: 12px; }
@@ -250,7 +267,7 @@
       <button data-pick="spin"><span class="pic" style="--pic:#2A3C9A"><svg viewBox="0 0 200 150" aria-hidden="true"><circle cx="100" cy="75" r="60" fill="#120d1c"/><g transform="translate(100 75)" fill="none" stroke-width="3" stroke-linecap="round"><g id="picPetal"><path d="M11 0C24-17 42-15 52 0C42 15 24 17 11 0z" stroke="#FF5C8A"/><path d="M18 0C26-7 34-7 40 0" stroke="#9B7BFF" stroke-width="2"/><circle cx="52" cy="0" r="3.6" fill="#FFD23F" stroke="none"/><circle cx="36.4" cy="21" r="2.8" fill="#35E0D0" stroke="none"/></g><use href="#picPetal" transform="rotate(60)"/><use href="#picPetal" transform="rotate(120)"/><use href="#picPetal" transform="rotate(180)"/><use href="#picPetal" transform="rotate(240)"/><use href="#picPetal" transform="rotate(300)"/><circle r="6.5" fill="#dedae6"/></g></svg></span><b>Spinner</b><span class="d">Draw your own, add lights, give it a flick.</span></button>
       <button data-pick="wrap"><span class="pic pic-wrap" style="--pic:#d6c6e6"></span><b>Bubble wrap</b><span class="d">Pop for calm, or play a round against the clock.</span></button>
       <button data-pick="band"><span class="pic" style="--pic:#1E6650"><svg viewBox="0 0 200 150" aria-hidden="true"><defs><radialGradient id="pb1" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#FF6868"/><stop offset="1" stop-color="#8E2B2B"/></radialGradient><radialGradient id="pb2" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#FFC436"/><stop offset="1" stop-color="#96691A"/></radialGradient><radialGradient id="pb3" cx=".34" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#5496FF"/><stop offset="1" stop-color="#27498F"/></radialGradient></defs><g fill="none" stroke="#fff"><circle cx="150" cy="32" r="14" stroke-width="2.5"/><circle cx="150" cy="32" r="7.5" stroke-width="1.6" opacity=".6"/></g><circle cx="150" cy="32" r="2.6" fill="#fff"/><path d="M24 70Q100 118 176 70" fill="none" stroke="#F7F1E4" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="70" r="5" fill="#d8d4e0"/><circle cx="176" cy="70" r="5" fill="#d8d4e0"/><circle cx="84" cy="82" r="10.5" fill="url(#pb2)"/><circle cx="105" cy="83" r="10.5" fill="url(#pb3)"/><circle cx="124" cy="52" r="10.5" fill="url(#pb1)"/></svg></span><b>Rubber band</b><span class="d">Fling the balls at the targets.</span></button>
-      <button data-pick="keys"><span class="pic" style="--pic:#5A4A78"><svg viewBox="0 0 200 150" aria-hidden="true"><circle cx="100" cy="22" r="8" fill="none" stroke="#e8e5ee" stroke-width="2.4"/><path d="M100 30v8" stroke="#e8e5ee" stroke-width="2.4" stroke-linecap="round"/><rect x="58" y="38" width="84" height="84" rx="14" fill="#1b1722"/><g><rect x="65" y="45" width="33" height="33" rx="6" fill="#B9B2A4"/><rect x="69" y="46" width="25" height="25" rx="5" fill="#F6F0E4"/><rect x="102" y="45" width="33" height="33" rx="6" fill="#8C7DB6"/><rect x="106" y="46" width="25" height="25" rx="5" fill="#C9B8F0"/><rect x="65" y="82" width="33" height="33" rx="6" fill="#BF6168"/><rect x="69" y="83" width="25" height="25" rx="5" fill="#FF9298"/><rect x="102" y="82" width="33" height="33" rx="6" fill="#5FA38C"/><rect x="106" y="83" width="25" height="25" rx="5" fill="#96DCC4"/></g><g font-size="12" text-anchor="middle"><text x="81.5" y="63" style="fill:#3a3446">E</text><text x="118.5" y="63" style="fill:#3a3446">Z</text><text x="81.5" y="100" style="fill:#3a3446">♥</text><text x="118.5" y="100" style="fill:#3a3446">↵</text></g></svg></span><b>Keychain</b><span class="d">Chunky keys that clack.</span></button>
+      <button data-pick="keys"><span class="pic pic-keys" style="--pic:#fff"></span><b>Keychain</b><span class="d">Chunky keys that clack.</span></button>
     </div>
   </div>
 </div>
@@ -366,7 +383,55 @@ const normAngle = a => Math.atan2(Math.sin(a), Math.cos(a));
 // colours
 let bg = { color: SETTINGS.backgrounds[0] };
 let bgPrev = null, bgFadeStart = 0;
+// Every fidget but the ball sits on a white page with a soft gradient; the ball keeps its changing colours.
+let light = false;
+const tone = a => 'rgba(' + (light ? '33,33,33' : '255,255,255') + ',' + a + ')';      // ink on white, white on colour
+function setLight(on) {
+  light = on && !EMBED;
+  document.body.classList.toggle('light', light);
+  const c = light ? '#F4F1F1' : bg.color;
+  document.documentElement.style.background = c; document.body.style.background = c;
+  const meta = document.querySelector('meta[name=theme-color]');
+  if (meta) meta.content = c;
+}
+// The white page is painted once into a picture and reused: white in the middle where the fidget sits, colour
+// washing in from the corners, and a fine grain over it all so it reads as paper, not a flat screen.
+let lightBg = null;
+function makeLightBg() {
+  const cv = document.createElement('canvas'), w = cv.width = canvas.width, h = cv.height = canvas.height, c = cv.getContext('2d');
+  let g = c.createLinearGradient(0, 0, w * 0.35, h);
+  g.addColorStop(0, '#FFFFFF'); g.addColorStop(0.5, '#F8F5F4'); g.addColorStop(1, '#EDE5E6');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const far = Math.max(w, h);
+  const wash = (x, y, r, rgb, a) => {
+    const q = c.createRadialGradient(x * w, y * h, 0, x * w, y * h, r * far);
+    q.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); q.addColorStop(0.5, 'rgba(' + rgb + ',' + (a * 0.38).toFixed(3) + ')'); q.addColorStop(1, 'rgba(' + rgb + ',0)');
+    c.fillStyle = q; c.fillRect(0, 0, w, h);
+  };
+  wash(1.02, 1.0, 0.72, '232,178,170', 0.62);       // blush, low on the right
+  wash(-0.04, 0.0, 0.66, '196,200,236', 0.55);      // a cool lilac, high on the left
+  wash(0.0, 1.05, 0.5, '246,214,186', 0.5);         // warm peach, low on the left
+  wash(1.0, -0.05, 0.42, '214,232,226', 0.42);      // a breath of mint, high on the right
+  wash(0.5, 0.45, 0.42, '255,255,255', 0.75);       // and white again behind the fidget
+  // the grain: a small tile of speckles, repeated
+  const n = 192, tile = document.createElement('canvas'); tile.width = tile.height = n;
+  const tc = tile.getContext('2d'), img = tc.createImageData(n, n), d = img.data;
+  for (let k = 0; k < d.length; k += 4) {
+    const dark = Math.random() < 0.6, v = Math.random();
+    d[k] = d[k + 1] = d[k + 2] = dark ? 40 : 255;
+    d[k + 3] = Math.round(v * v * (dark ? 34 : 60));
+  }
+  tc.putImageData(img, 0, 0);
+  c.fillStyle = c.createPattern(tile, 'repeat'); c.fillRect(0, 0, w, h);
+  cv.key = w + 'x' + h;
+  return cv;
+}
+function paintLight() {
+  if (!lightBg || lightBg.key !== canvas.width + 'x' + canvas.height) lightBg = makeLightBg();
+  ctx.drawImage(lightBg, 0, 0, W, H);
+}
 function newBackground() {
+  if (light) return;                                // the white page stays as it is
   if (SETTINGS.backgrounds.length < 2) return;
   let next;
   do { next = SETTINGS.backgrounds[Math.floor(Math.random() * SETTINGS.backgrounds.length)]; } while (next === bg.color);
@@ -384,6 +449,7 @@ function paintBackground(now) {
     lavaStep(now);
     if (gl) { drawLavaGL(); ctx.clearRect(0, 0, W, H); return; }      // the lava canvas behind shows through
   }
+  if (light) { paintLight(); return; }
   const fade = bgPrev ? Math.min(1, (now - bgFadeStart) / 260) : 1;
   if (bgPrev && fade < 1) {
     ctx.fillStyle = bgPrev.color; ctx.fillRect(0, 0, W, H);
@@ -710,21 +776,42 @@ const Sound = {
     src.connect(f).connect(g).connect(out);
     src.start(at, rnd(0, 0.05)); src.stop(at + dur + 0.01);
   },
-  // a key of the keychain going down, or coming back up. Each key has its own pitch; "thocky" is the deep,
-  // muffled kind of switch and the other is the sharp one with a second click.
+  // A key of the keychain going down, or coming back up. Each key has its own pitch.
   key(i, down, thock) {
     if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
     const c = this.ctx, t = c.currentTime, out = c.createGain(), pitch = 1 + (i - 1.5) * 0.07 + rnd(-0.02, 0.02);
-    out.gain.value = down ? 1 : 0.5; out.connect(c.destination);
-    this.hit(c, out, t, 'bandpass', (thock ? 1100 : 2900) * pitch * (down ? 1 : 1.25), 1.4, thock ? 1.1 : 0.9, thock ? 0.03 : 0.016);
-    if (!thock && down) this.hit(c, out, t + 0.011, 'highpass', 5600, 0.7, 0.3, 0.008);
-    const o = c.createOscillator(), g = c.createGain();          // the cap landing on the plate
+    out.connect(c.destination);
+    if (thock) {
+      // "Thocky" (second version, 25 Dec 2026): deep and rounded, like a lubed switch in a heavy case. No sharp
+      // click at all: a soft tap, then three low notes of the case ringing for a moment, each sliding down a
+      // little as it dies away. The key coming back up is the same thing, higher and quieter.
+      out.gain.value = down ? 1.35 : 0.85;
+      const ring = (f, peak, dur) => {
+        const o = c.createOscillator(), g = c.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(f * pitch, t);
+        o.frequency.exponentialRampToValueAtTime(f * pitch * 0.8, t + dur);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(peak, t + 0.003);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g).connect(out); o.start(t); o.stop(t + dur + 0.01);
+      };
+      this.hit(c, out, t, 'lowpass', down ? 1500 : 2200, 0.7, down ? 0.9 : 0.5, down ? 0.012 : 0.007);
+      if (down) { ring(176, 0.55, 0.15); ring(292, 0.34, 0.095); ring(508, 0.13, 0.045); }
+      else { ring(262, 0.32, 0.07); ring(432, 0.14, 0.04); }
+      return;
+    }
+    // "Clicky": a sharp crack, a second click a moment later, and the cap landing on the plate
+    out.gain.value = down ? 1 : 0.5;
+    this.hit(c, out, t, 'bandpass', 2900 * pitch * (down ? 1 : 1.25), 1.4, 0.9, 0.016);
+    if (down) this.hit(c, out, t + 0.011, 'highpass', 5600, 0.7, 0.3, 0.008);
+    const o = c.createOscillator(), g = c.createGain();
     o.type = 'sine';
-    o.frequency.setValueAtTime((thock ? 210 : 340) * pitch, t);
-    o.frequency.exponentialRampToValueAtTime((thock ? 95 : 190) * pitch, t + 0.05);
+    o.frequency.setValueAtTime(340 * pitch, t);
+    o.frequency.exponentialRampToValueAtTime(190 * pitch, t + 0.05);
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(thock ? 0.5 : 0.24, t + 0.002);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + (thock ? 0.09 : 0.05));
+    g.gain.exponentialRampToValueAtTime(0.24, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
     o.connect(g).connect(out); o.start(t); o.stop(t + 0.11);
   },
   chime()  { this.play('sine', 1175, 1760, 0.2, 0.12); },                 // a gold bubble
@@ -1163,8 +1250,8 @@ const Spinner = {
     const line = this.mode === 'draw' ? (this.light ? 'tap or drag to place lights' : 'draw on the disc') + '  ·  ' + this.mirrors + ' mirrors'
       : speed > 1.5 ? rpm + ' rpm' : this.best > 30 ? 'flick it round  ·  top speed ' + this.best + ' rpm' : 'flick it round, hold to brake';
     ctx.save();
-    ctx.font = '500 13px "Space Grotesk", ui-monospace, Menlo, monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.font = '400 14px "Outfit", -apple-system, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = tone(light ? 0.6 : 0.78);
     ctx.fillText(line, W / 2, this.cy + r * 1.07 + 20);
     ctx.restore();
     setText();
@@ -1700,7 +1787,7 @@ const Wrap = {
       }
     }
     this.floats = this.floats.filter(f => now - f.at < 750);     // "+1" and "−2s" rising off the bubble
-    ctx.font = '500 18px "Space Grotesk", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = '500 18px "Outfit", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
     for (const f of this.floats) {
       const k = (now - f.at) / 750;
       ctx.globalAlpha = 1 - k * k;
@@ -1713,8 +1800,8 @@ const Wrap = {
     const times = g ? 1 + Math.min(3, Math.floor(g.combo / 5)) : 1;
     const line = !g ? done + '  /  ' + this.bubbles.length : g.state !== 'play' ? '' : times > 1 ? 'streak  ×' + times : 'tap only the glowing ones';
     ctx.save();
-    ctx.font = '500 13px "Space Grotesk", ui-monospace, Menlo, monospace';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.font = '400 14px "Outfit", -apple-system, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = tone(light ? 0.6 : 0.78);
     ctx.fillText(line, W / 2, y + h + 20);
     ctx.restore();
     this.hud();
@@ -1782,7 +1869,7 @@ const Band = {
     this.game = null; this.targets = []; this.sparks = []; this.floats = [];
     this.curve();
     this.rack();
-    showHint(this.key, 'pull the band down and let go · tap above it for another ball');
+    showHint(this.key, 'pull the band and let go · tap above for more balls');
     roundHud(null, this.best());
   },
   leave() { this.stop(); this.grab = false; },
@@ -1906,7 +1993,7 @@ const Band = {
     this.targets.splice(this.targets.indexOf(t), 1);
     g.spawnAt = now + 260;
     this.floats.push({ x: t.x, y: t.y, at: now, text: '+' + points + (t.gold ? '  +3s' : '') });
-    const col = t.gold ? [255, 204, 70] : [255, 255, 255];
+    const col = t.gold ? (light ? [222, 150, 0] : [255, 204, 70]) : light ? [33, 33, 33] : [255, 255, 255];
     for (let i = 0; i < 12; i++) { const a = rnd(0, TAU), v = rnd(90, 320); this.sparks.push({ x: t.x, y: t.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, at: now, col }); }
     const up = 1 + 0.16 * Math.min(5, b.chain - 1);
     Sound.play('sine', 660 * up, 990 * up, 0.16, 0.13); if (t.gold) Sound.chime();
@@ -2012,12 +2099,12 @@ const Band = {
     // targets: a ring round a bright middle, bobbing a little
     for (const t of this.targets) {
       const k = clamp((now - t.born) / 260, 0, 1), s = 1 + 0.25 * Math.sin(k * Math.PI) * (1 - k) - (1 - k) * (1 - k);
-      const y = t.y + 4 * Math.sin(now / 420 + t.phase), col = t.gold ? '255,204,70' : '255,255,255';
+      const y = t.y + 4 * Math.sin(now / 420 + t.phase), col = t.gold ? (light ? '222,150,0' : '255,204,70') : light ? '33,33,33' : '255,255,255';
       ctx.save(); ctx.translate(t.x, y); ctx.scale(Math.max(0.01, s), Math.max(0.01, s));
       const glow = ctx.createRadialGradient(0, 0, t.r * 0.2, 0, 0, t.r * 1.5);
-      glow.addColorStop(0, 'rgba(' + col + ',0.32)'); glow.addColorStop(1, 'rgba(' + col + ',0)');
+      glow.addColorStop(0, 'rgba(' + col + ',' + (light ? 0.14 : 0.32) + ')'); glow.addColorStop(1, 'rgba(' + col + ',0)');
       ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(0, 0, t.r * 1.5, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(' + col + ',0.16)'; ctx.beginPath(); ctx.arc(0, 0, t.r, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(' + col + ',' + (light ? 0.07 : 0.16) + ')'; ctx.beginPath(); ctx.arc(0, 0, t.r, 0, TAU); ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(' + col + ',0.96)'; ctx.beginPath(); ctx.arc(0, 0, t.r - 1.5, 0, TAU); ctx.stroke();
       ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(' + col + ',0.6)'; ctx.beginPath(); ctx.arc(0, 0, t.r * 0.56, 0, TAU); ctx.stroke();
       ctx.fillStyle = 'rgba(' + col + ',1)'; ctx.beginPath(); ctx.arc(0, 0, t.r * 0.2, 0, TAU); ctx.fill();
@@ -2029,7 +2116,7 @@ const Band = {
       if (pull > 14) {
         const ux = dx / pull, uy = dy / pull, n = clamp(Math.round(pull / 16), 3, 9);
         for (let i = 1; i <= n; i++) {
-          ctx.fillStyle = 'rgba(255,255,255,' + (0.75 * (1 - i / (n + 1))).toFixed(3) + ')';
+          ctx.fillStyle = tone((0.75 * (1 - i / (n + 1))).toFixed(3));
           ctx.beginPath(); ctx.arc(this.R.x + ux * i * 22, this.R.y + uy * i * 22, 3.4 - i * 0.2, 0, TAU); ctx.fill();
         }
       }
@@ -2039,9 +2126,9 @@ const Band = {
     const path = () => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); };
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
     ctx.save(); ctx.translate(0, 5); path(); ctx.lineWidth = wd; ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.stroke(); ctx.restore();
-    path(); ctx.lineWidth = wd; ctx.strokeStyle = '#C9BCA6'; ctx.stroke();
-    ctx.save(); ctx.translate(0, -wd * 0.12); path(); ctx.lineWidth = wd * 0.78; ctx.strokeStyle = '#F7F1E4'; ctx.stroke(); ctx.restore();
-    ctx.save(); ctx.translate(0, -wd * 0.27); path(); ctx.lineWidth = wd * 0.16; ctx.strokeStyle = 'rgba(255,255,255,0.95)'; ctx.stroke(); ctx.restore();
+    path(); ctx.lineWidth = wd; ctx.strokeStyle = light ? '#A9773F' : '#C9BCA6'; ctx.stroke();       // on white, the tan of a real rubber band
+    ctx.save(); ctx.translate(0, -wd * 0.12); path(); ctx.lineWidth = wd * 0.78; ctx.strokeStyle = light ? '#D6AA6E' : '#F7F1E4'; ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.translate(0, -wd * 0.27); path(); ctx.lineWidth = wd * 0.16; ctx.strokeStyle = light ? 'rgba(255,244,222,0.9)' : 'rgba(255,255,255,0.95)'; ctx.stroke(); ctx.restore();
     for (const peg of [this.A, this.B]) {
       ctx.fillStyle = 'rgba(0,0,0,0.22)'; ctx.beginPath(); ctx.ellipse(peg.x + 2, peg.y + this.peg.r * 0.9, this.peg.r, this.peg.r * 0.45, 0, 0, TAU); ctx.fill();
       this.put(this.peg, peg.x, peg.y);
@@ -2055,10 +2142,10 @@ const Band = {
       ctx.beginPath(); ctx.arc(s.x, s.y, 3.2 * (1 - k * 0.6), 0, TAU); ctx.fill();
     }
     this.floats = this.floats.filter(f => now - f.at < 800);
-    ctx.font = '500 20px "Space Grotesk", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '500 20px "Outfit", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (const f of this.floats) {
       const k = (now - f.at) / 800;
-      ctx.fillStyle = 'rgba(255,255,255,' + (1 - k * k).toFixed(3) + ')';
+      ctx.fillStyle = tone((1 - k * k).toFixed(3));
       ctx.fillText(f.text, f.x, f.y - 30 * k);
     }
     ctx.restore();
@@ -2111,37 +2198,65 @@ const Band = {
 };
 
 /* ============================================================
-   TOY 5: the keychain. Four chunky keys on a little plate that
-   hangs from a ring. Press them (or type on a real keyboard)
-   for the clack.
+   TOY 5: the keychain. A photo of a little 2 by 2 keyboard on a
+   key ring. Press its keys (or type on a real keyboard) for the
+   clack: each key is cut out of the photo and sinks when pressed.
    ============================================================ */
-const KEY_CAPS = [
-  { label: 'E', rgb: [246, 240, 228], code: 'e' }, { label: 'Z', rgb: [201, 184, 240], code: 'z' },
-  { label: '♥', rgb: [255, 146, 152], code: 'h' }, { label: '↵', rgb: [150, 220, 196], code: 'enter' },
-];
+// The photo, and where things are in it (in its own pixels): the top of the ring it swings from, the part
+// that has to fit on screen, the width of the case, and the x, y, width and height of each keycap.
+const KEY_PHOTO = {
+  src: '/ball/keys/keychain.jpg', w: 540, h: 930, pivot: [270, 56], top: 40, bottom: 900, caseW: 440, well: 'rgb(34,33,35)',
+  cells: [[98, 473, 167, 170], [274, 473, 168, 170], [98, 653, 167, 169], [274, 653, 168, 169]],
+};
+const KEY_CODES = ['e', 'z', 'h', 'enter'];        // the real keys that press E, Z, the heart and the return key
 const KEY_SOUNDS = ['Clicky', 'Thocky'];
 const Keys = {
   key: 'keys',
-  caps: KEY_CAPS.map((k, i) => ({ i, held: false, by: null, down: 0, v: 0 })),
-  s: 100, ax: 0, ay: 0, drop: 0, swing: 0, swingV: 0, count: 0, sound: 0, finger: -1,
+  caps: KEY_CODES.map((code, i) => ({ i, held: false, by: null, down: 0, v: 0 })),
+  k: 0.6, ax: 0, ay: 0, swing: 0, swingV: 0, count: 0, sound: 0, finger: -1,
+  photo: null, cv: null, loading: false,
   enter() {
+    this.load();
     this.layout();
     for (const k of this.caps) { k.held = false; k.down = 0; k.v = 0; }
     this.finger = -1;
     hintEl.classList.add('gone');                     // the line under the keys says what to do
   },
   leave() { for (const k of this.caps) k.held = false; this.finger = -1; },
-  layout() {
-    const top = 66;                                   // under the bar of sounds
-    const s = this.s = clamp(Math.min(W * 0.37, (FLOOR - top - 60) * 0.34), 64, 150);    // the distance from one key to the next
-    this.drop = s * 0.62;                             // from the ring down to the plate
-    const tall = this.drop + s * 2.42 + 30;
-    this.ax = W / 2; this.ay = top + Math.max(18, (FLOOR - top - tall) / 2);
+  load() {
+    if (this.loading) return;
+    this.loading = true;
+    const im = new Image();
+    im.onload = () => {
+      const P = KEY_PHOTO, cv = document.createElement('canvas');
+      cv.width = P.w; cv.height = P.h;
+      const c = cv.getContext('2d', { willReadFrequently: true });
+      c.drawImage(im, 0, 0, P.w, P.h);
+      // The photo is laid on the page with "multiply", so white paper vanishes and only the keychain and its
+      // shadow show. For that the paper has to be pure white, and fade out before the picture's edges.
+      try {
+        const img = c.getImageData(0, 0, P.w, P.h), d = img.data, edge = 26;
+        for (let y = 0, q = 0; y < P.h; y++) for (let x = 0; x < P.w; x++, q += 4) {
+          const m = Math.min(x, y, P.w - 1 - x, P.h - 1 - y), f = m >= edge ? 0 : 1 - m / edge;
+          for (let ch = 0; ch < 3; ch++) { const v = Math.min(255, d[q + ch] * 1.035); d[q + ch] = v + (255 - v) * f; }
+        }
+        c.putImageData(img, 0, 0);
+      } catch (e) {}
+      this.photo = cv;
+      this.cv = document.createElement('canvas'); this.cv.width = P.w; this.cv.height = P.h;
+    };
+    im.onerror = () => { this.loading = false; };
+    im.src = KEY_PHOTO.src;
   },
-  // where each key sits, measured from the ring
-  place(i) { const s = this.s; return { x: (i % 2 ? 0.5 : -0.5) * s, y: this.drop + s * 0.25 + s * (0.5 + (i >> 1)) }; },
+  layout() {
+    const P = KEY_PHOTO, top = 62;                    // under the bar of sounds
+    this.k = clamp(Math.min((FLOOR - top - 40) / (P.bottom - P.top), W * 0.9 / P.caseW), 0.3, 1.15);
+    const tall = (P.bottom - P.top) * this.k;
+    this.ax = W / 2;
+    this.ay = top + Math.max(0, (FLOOR - top - 34 - tall) / 2) + (P.pivot[1] - P.top) * this.k;
+  },
   step(dt) {
-    // the plate hangs: it rocks a little when a key is hit, and settles
+    // the keychain hangs from its ring: it rocks a little when a key is hit, and settles
     this.swingV += (-70 * this.swing - 7 * this.swingV) * dt;
     this.swing += this.swingV * dt;
     for (const k of this.caps) {                       // each key is on a spring
@@ -2155,9 +2270,8 @@ const Keys = {
     if (k.held) return;
     k.held = true; k.by = by;
     this.count++;
-    this.swingV += (i % 2 ? 1 : -1) * 0.55;
+    this.swingV += (i % 2 ? 1 : -1) * 0.14;
     Sound.key(i, true, this.sound === 1); buzz(6);
-    if (this.count % 12 === 0) newBackground();
   },
   release(i) {
     const k = this.caps[i];
@@ -2165,11 +2279,14 @@ const Keys = {
     k.held = false; k.by = null;
     Sound.key(i, false, this.sound === 1);
   },
+  // a point on the screen, as a point in the photo
+  local(p) {
+    const co = Math.cos(-this.swing), si = Math.sin(-this.swing), dx = p.x - this.ax, dy = p.y - this.ay, P = KEY_PHOTO;
+    return { x: (dx * co - dy * si) / this.k + P.pivot[0], y: (dx * si + dy * co) / this.k + P.pivot[1] };
+  },
   hitKey(p) {
-    const co = Math.cos(-this.swing), si = Math.sin(-this.swing), dx = p.x - this.ax, dy = p.y - this.ay;
-    const x = dx * co - dy * si, y = dx * si + dy * co, half = this.s * 0.46;
-    for (let i = 0; i < 4; i++) { const q = this.place(i); if (Math.abs(x - q.x) < half && Math.abs(y - q.y) < half) return i; }
-    return -1;
+    const q = this.local(p);
+    return KEY_PHOTO.cells.findIndex(c => q.x >= c[0] - 4 && q.x <= c[0] + c[2] + 4 && q.y >= c[1] - 4 && q.y <= c[1] + c[3] + 4);
   },
   down(p) {
     const i = this.hitKey(p);
@@ -2192,7 +2309,7 @@ const Keys = {
   typed(e, isDown) {
     if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     const name = String(e.key).toLowerCase();
-    let i = KEY_CAPS.findIndex(k => k.code === name);
+    let i = KEY_CODES.indexOf(name);
     if (i < 0) i = (String(e.code || name).split('').reduce((a, ch) => a + ch.charCodeAt(0), 0)) % 4;
     if (isDown) this.press(i, 'board'); else if (this.caps[i].by === 'board') this.release(i);
   },
@@ -2201,54 +2318,43 @@ const Keys = {
     c.lineTo(x + k, y + h); c.quadraticCurveTo(x, y + h, x, y + h - k); c.lineTo(x, y + k); c.quadraticCurveTo(x, y, x + k, y); c.closePath();
   },
   draw() {
-    const s = this.s, c = ctx;
-    c.save();
-    c.translate(this.ax, this.ay); c.rotate(this.swing);
-    // the ring and the link down to the plate
-    const metal = c.createLinearGradient(-s * 0.2, 0, s * 0.2, 0);
-    metal.addColorStop(0, '#8f8a9c'); metal.addColorStop(0.45, '#f4f2f8'); metal.addColorStop(1, '#77728a');
-    c.strokeStyle = metal; c.lineCap = 'round';
-    c.lineWidth = s * 0.05; c.beginPath(); c.arc(0, 0, s * 0.2, 0, TAU); c.stroke();
-    c.lineWidth = s * 0.04; c.beginPath(); c.ellipse(0, s * 0.33, s * 0.07, s * 0.15, 0, 0, TAU); c.stroke();
-    c.beginPath(); c.ellipse(0, s * 0.55, s * 0.06, s * 0.11, 0, 0, TAU); c.stroke();
-    // the plate
-    const pw = s * 2.3, ph = s * 2.42, px = -pw / 2, py = this.drop;      // a little taller than wide: the keys stand up from it
-    c.save(); c.shadowColor = 'rgba(0,0,0,0.4)'; c.shadowBlur = 34; c.shadowOffsetY = 18;
-    const body = c.createLinearGradient(0, py, 0, py + ph);
-    body.addColorStop(0, '#3a3446'); body.addColorStop(1, '#1b1722');
-    this.box(c, px, py, pw, ph, s * 0.24); c.fillStyle = body; c.fill(); c.restore();
-    this.box(c, px + 1, py + 1, pw - 2, ph - 2, s * 0.23); c.lineWidth = 1.5; c.strokeStyle = 'rgba(255,255,255,0.2)'; c.stroke();
-    this.box(c, px + s * 0.13, py + s * 0.13, pw - s * 0.26, ph - s * 0.26, s * 0.14); c.fillStyle = '#100d16'; c.fill();     // the well the keys sit in
-    // the keys
-    c.textAlign = 'center'; c.textBaseline = 'middle';
-    for (const k of this.caps) {
-      const cap = KEY_CAPS[k.i], q = this.place(k.i), d = clamp(k.down, 0, 1);
-      const size = s * 0.86, lift = s * 0.17 * (1 - 0.82 * d), top = size * 0.85;
-      const mix = (t, to) => 'rgb(' + cap.rgb.map(v => Math.round(v + (to - v) * t)).join(',') + ')';
-      c.save(); c.translate(q.x, q.y);
-      // its shadow in the well, tighter as it goes down
-      c.fillStyle = 'rgba(0,0,0,0.5)'; this.box(c, -size / 2 + 2, -size / 2 + 5 + lift * 0.6, size, size, size * 0.16); c.fill();
-      // the body: a block seen from a little above, so its front wall shows under the top. Pressed, it sinks.
-      let g = c.createLinearGradient(0, -size / 2 - lift, 0, size / 2);
-      g.addColorStop(0, mix(0.2, 0)); g.addColorStop(0.7, mix(0.36, 0)); g.addColorStop(1, mix(0.56, 0));
-      c.fillStyle = g; this.box(c, -size / 2, -size / 2 - lift, size, size + lift, size * 0.17); c.fill();
-      // the top face, a little dished
-      const inset = size * 0.075;
-      c.translate(0, -lift - inset * 0.45);
-      g = c.createLinearGradient(0, -top / 2, 0, top / 2);
-      g.addColorStop(0, mix(0.08, 0)); g.addColorStop(0.45, mix(0.04, 255)); g.addColorStop(1, mix(0.34, 255));
-      c.fillStyle = g; this.box(c, -top / 2, -top / 2, top, top, top * 0.18); c.fill();
-      c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,255,255,0.6)'; this.box(c, -top / 2 + 0.6, -top / 2 + 0.6, top - 1.2, top - 1.2, top * 0.18); c.stroke();
-      c.fillStyle = mix(0.62, 0); c.font = '500 ' + (top * 0.42).toFixed(1) + 'px "Space Grotesk", sans-serif';
-      c.fillText(cap.label, 0, top * 0.03);
-      c.restore();
+    const P = KEY_PHOTO, k = this.k;
+    if (this.photo) {
+      // The photo, with each key that is down drawn again: smaller (it has moved away from the eye), a touch
+      // lower, darker, and with the shadow of the case's walls reaching further across it.
+      const c = this.cv.getContext('2d');
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(this.photo, 0, 0);
+      for (const cap of this.caps) {
+        const d = clamp(cap.down, 0, 1);
+        if (d < 0.01) continue;
+        const cell = P.cells[cap.i], x = cell[0], y = cell[1], w = cell[2], h = cell[3], sc = 1 - 0.055 * d;
+        c.fillStyle = P.well; c.fillRect(x - 1, y - 1, w + 2, h + 2);
+        c.save();
+        c.translate(x + w / 2, y + h / 2 + 3 * d); c.scale(sc, sc);
+        c.drawImage(this.photo, x, y, w, h, -w / 2, -h / 2, w, h);
+        c.fillStyle = 'rgba(8,6,12,' + (0.2 * d).toFixed(3) + ')'; this.box(c, -w / 2, -h / 2, w, h, 12); c.fill();
+        c.restore();
+        let g = c.createLinearGradient(0, y, 0, y + 30);
+        g.addColorStop(0, 'rgba(0,0,0,' + (0.55 * d).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.fillRect(x, y, w, 30);
+        g = c.createLinearGradient(x, 0, x + 24, 0);
+        g.addColorStop(0, 'rgba(0,0,0,' + (0.4 * d).toFixed(3) + ')'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.fillRect(x, y, 24, h);
+      }
+      ctx.save();
+      ctx.translate(this.ax, this.ay); ctx.rotate(this.swing);
+      ctx.globalCompositeOperation = 'multiply';
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(this.cv, -P.pivot[0] * k, -P.pivot[1] * k, P.w * k, P.h * k);
+      ctx.restore();
     }
-    c.restore();
+    const c = ctx;
     c.save();
-    c.font = '500 13px "Space Grotesk", ui-monospace, Menlo, monospace';
-    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = 'rgba(255,255,255,0.78)';
+    c.font = '400 14px "Outfit", -apple-system, sans-serif';
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = tone(light ? 0.6 : 0.78);
     const typing = window.matchMedia && matchMedia('(hover: hover)').matches;
-    c.fillText(this.count ? this.count + (this.count === 1 ? ' clack' : ' clacks') : 'press the keys' + (typing ? ', or type on your keyboard' : ''), W / 2, this.ay + this.drop + s * 2.42 + 26);
+    c.fillText(this.count ? this.count + (this.count === 1 ? ' clack' : ' clacks') : 'press the keys' + (typing ? ', or type on your keyboard' : ''), W / 2, this.ay + (P.bottom - P.pivot[1]) * k + 14);
     c.restore();
     setText();
   },
@@ -2261,19 +2367,19 @@ const TOYS = { ball: Ball, spin: Spinner, wrap: Wrap, band: Band, keys: Keys };
 // the bubble wrap's versions, one button each
 // One set of line icons for the dock: 24 by 24, drawn with the same rounded stroke.
 const ICONS = {
-  all:   '<rect x="4" y="4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="4" width="6.6" height="6.6" rx="2"/><rect x="4" y="13.4" width="6.6" height="6.6" rx="2"/><rect x="13.4" y="13.4" width="6.6" height="6.6" rx="2"/>',
-  ball:  '<circle cx="12" cy="10.5" r="6.5"/><path d="M9 8.3a4 4 0 0 1 2.6-1.6"/><path d="M5.5 20.5h13"/>',
-  spin:  '<circle cx="12" cy="12" r="1.7"/><path d="M12 10.3C9.6 8 9.6 5 12 3.2C14.4 5 14.4 8 12 10.3z"/><path d="M13.5 12.9C16.7 12 19.3 13.5 19.6 16.4C16.9 17.6 14.3 16.1 13.5 12.9z"/><path d="M10.5 12.9C9.7 16.1 7.1 17.6 4.4 16.4C4.7 13.5 7.3 12 10.5 12.9z"/>',
-  wrap:  '<circle cx="7.5" cy="7.5" r="3.4"/><circle cx="16.5" cy="7.5" r="3.4"/><circle cx="7.5" cy="16.5" r="3.4"/><path d="M16.5 13.2v1.5M16.5 18.3v1.5M13.2 16.5h1.5M18.3 16.5h1.5M14.2 14.2l1 1M17.8 17.8l1 1M18.8 14.2l-1 1M15.2 17.8l-1 1"/>',
-  band:  '<circle cx="4.2" cy="8" r="1.7"/><circle cx="19.8" cy="8" r="1.7"/><path d="M5.6 9.1Q12 22.5 18.4 9.1"/><circle cx="12" cy="11.4" r="2.5"/>',
-  sound: '<path d="M4 9.6h3l4.2-3.6v12L7 14.4H4z"/><path d="M15 9.4a3.6 3.6 0 0 1 0 5.2"/><path d="M17.6 6.9a7.2 7.2 0 0 1 0 10.2"/>',
-  muted: '<path d="M4 9.6h3l4.2-3.6v12L7 14.4H4z"/><path d="M15.4 9.6l4.8 4.8M20.2 9.6l-4.8 4.8"/>',
-  keys:  '<rect x="3.5" y="6" width="17" height="12.5" rx="3"/><path d="M7.4 10.2h.01M12 10.2h.01M16.6 10.2h.01M8 14.4h8"/>',
+  all:   '<rect class="f" x="3.75" y="3.75" width="7" height="7" rx="2.2"/><rect x="13.25" y="3.75" width="7" height="7" rx="2.2"/><rect x="3.75" y="13.25" width="7" height="7" rx="2.2"/><circle cx="16.75" cy="16.75" r="3.5"/>',
+  ball:  '<circle class="f" cx="12" cy="10.75" r="7"/><path d="M8.4 8.6a4.6 4.6 0 0 1 3-2.2"/><path d="M8 21h8"/>',
+  spin:  '<circle cx="12" cy="12" r="1.7"/><path class="f" d="M12 10.3C9.6 8 9.6 5 12 3.2C14.4 5 14.4 8 12 10.3z"/><path class="f" d="M13.5 12.9C16.7 12 19.3 13.5 19.6 16.4C16.9 17.6 14.3 16.1 13.5 12.9z"/><path class="f" d="M10.5 12.9C9.7 16.1 7.1 17.6 4.4 16.4C4.7 13.5 7.3 12 10.5 12.9z"/>',
+  wrap:  '<circle class="f" cx="7.5" cy="7.5" r="3.4"/><circle class="f" cx="16.5" cy="7.5" r="3.4"/><circle class="f" cx="7.5" cy="16.5" r="3.4"/><path d="M16.5 13.2v1.5M16.5 18.3v1.5M13.2 16.5h1.5M18.3 16.5h1.5M14.2 14.2l1 1M17.8 17.8l1 1M18.8 14.2l-1 1M15.2 17.8l-1 1"/>',
+  band:  '<circle cx="4.2" cy="8" r="1.7"/><circle cx="19.8" cy="8" r="1.7"/><path d="M5.6 9.1Q12 22.5 18.4 9.1"/><circle class="f" cx="12" cy="12.1" r="2.9"/>',
+  sound: '<path class="f" d="M4 9.6h3l4.2-3.6v12L7 14.4H4z"/><path d="M15 9.4a3.6 3.6 0 0 1 0 5.2"/><path d="M17.6 6.9a7.2 7.2 0 0 1 0 10.2"/>',
+  muted: '<path class="f" d="M4 9.6h3l4.2-3.6v12L7 14.4H4z"/><path d="M15.4 9.6l4.8 4.8M20.2 9.6l-4.8 4.8"/>',
+  keys:  '<rect x="3.5" y="4.25" width="17" height="15.5" rx="3.6"/><rect class="f" x="6.4" y="5.9" width="11.2" height="9.4" rx="2.2"/>',
   pencil: '<path d="M4.5 19.5l1-4L16 5l3 3L8.5 18.5z"/><path d="M14 7l3 3"/>',
   turn:  '<path d="M19.5 12a7.5 7.5 0 1 1-2.4-5.5"/><path d="M19.6 4.6v4.2h-4.2"/>',
   undo:  '<path d="M8.5 6.5 4.5 10.5l4 4"/><path d="M4.5 10.5h9a5 5 0 0 1 0 10h-3"/>',
   clear: '<path d="M5 7h14"/><path d="M10 7V4.8h4V7"/><path d="M7 7l.9 12.2h8.2L17 7"/>',
-  bulb:  '<path d="M9.2 17.5h5.6"/><path d="M10.3 20.3h3.4"/><path d="M12 3.5a5.8 5.8 0 0 0-3.3 10.6c.5.4.8 1 .9 1.6h4.8c.1-.6.4-1.2.9-1.6A5.8 5.8 0 0 0 12 3.5z"/>',
+  bulb:  '<path d="M9.2 17.5h5.6"/><path d="M10.3 20.3h3.4"/><path class="f" d="M12 3.5a5.8 5.8 0 0 0-3.3 10.6c.5.4.8 1 .9 1.6h4.8c.1-.6.4-1.2.9-1.6A5.8 5.8 0 0 0 12 3.5z"/>',
 };
 const icon = name => '<svg viewBox="0 0 24 24" aria-hidden="true">' + ICONS[name] + '</svg>';
 document.querySelectorAll('[data-icon]').forEach(el => { el.innerHTML = icon(el.dataset.icon); });
@@ -2341,6 +2447,7 @@ function setToy(name) {
   if (toy && toy.up) toy.up();
   if (toy && toy.leave) toy.leave();
   toy = TOYS[name];
+  setLight(toy !== Ball);
   canvas.classList.remove('grabbing');
   toy.enter();
   spinBarEl.classList.toggle('show', toy === Spinner);
