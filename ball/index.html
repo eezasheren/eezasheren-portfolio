@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#000000">
 <title>Ball · Eeza Sheren</title>
+<!-- The words are set in Space Grotesk, the portfolio's heading font -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #000; }
   html, body {
@@ -89,6 +93,7 @@
   .dock .g { font-size: 22px; font-weight: 700; line-height: 1; }
   .dock .l { font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.85; }
   .dock .sep { width: 1px; margin: 10px 4px; background: rgba(255,255,255,0.35); }
+  @media (max-width: 460px) { .dock button { width: 50px; height: 54px; } .dock .sep { margin: 10px 2px; } }   /* six buttons on a phone */
   .dock button.mute { width: 50px; }
   /* the ball dropper, top centre, only on the band */
   .dropper {
@@ -129,14 +134,45 @@
     display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
   }
   .dropper button.drop .arrow { font-size: 18px; line-height: 1; }
+
+  /* the versions of the bubble wrap: the same bar as the dropper, holding one button a version */
+  .dropper.chips button { width: auto; height: 34px; padding: 0 13px; border-radius: 15px; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+  .dropper.chips button i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.5); }
+  .dropper.chips button.on { background: #fff; color: #17171b; }
+  @media (max-width: 420px) { .dropper.chips button { padding: 0 9px; gap: 5px; font-size: 12px; } }
+
+  /* choosing a fidget: a sheet over the game with one tile for each */
+  .picker {
+    position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; overflow: auto;
+    padding: calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+    background: rgba(14, 8, 14, 0.5); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3);
+    color: #fff; transition: opacity 0.3s, visibility 0.3s;
+  }
+  .picker.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+  .picker-in { width: min(100%, 760px); }
+  .picker .kicker { margin: 0 0 6px; font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.6); }
+  .picker h1 { margin: 0 0 22px; font: 500 clamp(30px, 5vw, 44px)/1.05 "Space Grotesk", sans-serif; letter-spacing: -0.035em; }
+  .picker-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .picker-grid button {
+    appearance: none; margin: 0; padding: 18px 16px 16px; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    display: flex; flex-direction: column; gap: 6px; min-height: 168px;
+    border-radius: 20px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.26);
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
+  }
+  .picker-grid button:hover { background: rgba(255,255,255,0.17); border-color: rgba(255,255,255,0.55); transform: translateY(-2px); }
+  .picker-grid button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .picker-grid svg { width: 30px; height: 30px; margin-bottom: auto; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .picker-grid b { font: 500 19px/1.15 "Space Grotesk", sans-serif; letter-spacing: -0.02em; }
+  .picker-grid span { font-size: 13px; line-height: 1.4; color: rgba(255,255,255,0.72); }
+  @media (max-width: 700px) {
+    .picker-grid { grid-template-columns: repeat(2, 1fr); }
+    .picker-grid button { min-height: 150px; padding: 16px 14px 14px; }
+  }
   .dock button.mute.off .g { opacity: 0.45; text-decoration: line-through; }
-  /* Inside another page (?embed): a smaller dock */
-  .embed .dock { padding: 5px; border-radius: 22px; bottom: calc(12px + env(safe-area-inset-bottom)); }
-  .embed .dock button { width: 54px; height: 48px; border-radius: 17px; }
-  .embed .dock button.mute { width: 44px; }
-  .embed .dock .g { font-size: 19px; }
-  .embed .dock .l { font-size: 9px; }
-  .embed #hint { top: 16px; font-size: 12px; }
+  /* Filling another page (?embed, the portfolio's password page): no controls, just the ball */
+  .embed .dock, .embed .dropper, .embed .picker { display: none; }
+  .embed #hint { top: calc(26px + env(safe-area-inset-top)); font-size: 12px; }
+  @media (max-width: 640px) { .embed #hint { top: calc(72px + env(safe-area-inset-top)); } }
 </style>
 </head>
 <body>
@@ -149,7 +185,22 @@
   <span class="sep"></span>
   <button class="drop" id="dropGo"><span class="arrow">↓</span>Drop</button>
 </div>
+<div class="dropper chips" id="wrapStyles" aria-label="Bubble wrap versions"></div>
+<div class="picker" id="picker" role="dialog" aria-label="Pick a fidget">
+  <div class="picker-in">
+    <p class="kicker">Eez Plays</p>
+    <h1>Pick a fidget</h1>
+    <div class="picker-grid">
+      <button data-pick="ball"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10"/><path d="M5 27h22"/></svg><b>Ball</b><span>Drag it, throw it, watch it bounce.</span></button>
+      <button data-pick="spin"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="3"/><circle cx="16" cy="6.5" r="3.5"/><circle cx="7.8" cy="20.8" r="3.5"/><circle cx="24.2" cy="20.8" r="3.5"/></svg><b>Spinner</b><span>Flick it round, hold to brake.</span></button>
+      <button data-pick="wrap"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="4" y="4" width="24" height="24" rx="5"/><circle cx="11.5" cy="11.5" r="3"/><circle cx="20.5" cy="11.5" r="3"/><circle cx="11.5" cy="20.5" r="3"/><circle cx="20.5" cy="20.5" r="3"/></svg><b>Bubble wrap</b><span>Pop the lot. Hearts, classic, stars or pillows.</span></button>
+      <button data-pick="band"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="5" cy="16" r="2"/><circle cx="27" cy="16" r="2"/><path d="M7 16c4-9 14 9 18 0"/></svg><b>Rubber band</b><span>Pull it back and send the balls flying.</span></button>
+    </div>
+  </div>
+</div>
 <nav class="dock" id="dock" aria-label="Toys">
+  <button id="allToys" aria-label="All fidgets"><span class="g">≡</span><span class="l">All</span></button>
+  <span class="sep"></span>
   <button data-toy="ball" class="on"><span class="g">o</span><span class="l">Ball</span></button>
   <button data-toy="spin"><span class="g">@</span><span class="l">Spin</span></button>
   <button data-toy="wrap"><span class="g">::</span><span class="l">Wrap</span></button>
@@ -193,7 +244,7 @@ const SETTINGS = {
   bandMaxBalls: 12,  // the dropper reuses fallen balls once this many are in play
   bandDropMax: 6,    // the most the dropper can release in one press
   bandPull: 0.6,     // how far the band can be pulled, as a share of its length
-  font: '600 100px -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif',
+  font: '500 100px "Space Grotesk", -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif',
   // On phones (shorter side under 700px) everything is smaller, so the same numbers feel heavy.
   // These replace the ones above there.
   phone: {
@@ -211,15 +262,28 @@ let live = SETTINGS;
 const fromUrl = new URLSearchParams(location.search).get('text');
 if (fromUrl) SETTINGS.text = fromUrl.endsWith(' ') ? fromUrl : fromUrl + ' · ';
 
-// Shown inside another page (index.html?embed, used on the portfolio's password page): the portfolio's own
-// wine and plum colours instead of the bright set, and a smaller dock so it fits a narrow frame.
-if (new URLSearchParams(location.search).has('embed')) {
-  SETTINGS.backgrounds = ['#3A1620', '#2C142C', '#6B2F45', '#8A4B52', '#24182B', '#9A5458', '#4A2338', '#7A3A2E'];
+// Filling another page (index.html?embed, used as the whole background of the portfolio's password page):
+// one steady dark wine colour with a lava lamp over it: pools of coloured wax on the edges that push blobs
+// slowly across the page, and a pool of a new colour wherever the ball hits an edge. Fine grain on top.
+// There are no controls and no sound (there is no switch to turn it off). The page around it says where
+// its own content begins ("ball:inset"), which becomes the invisible floor and is kept darker so that
+// content stays readable.
+const EMBED = new URLSearchParams(location.search).has('embed');
+let embedBottom = 0;
+if (EMBED) {
+  SETTINGS.backgrounds = ['#33131D'];      // a single colour: with only one, the background never changes
+  SETTINGS.sound = false;
   document.documentElement.classList.add('embed');
   document.documentElement.style.background = SETTINGS.backgrounds[0];
   document.documentElement.style.setProperty('--bg', SETTINGS.backgrounds[0]);
   document.body.style.background = SETTINGS.backgrounds[0];
+  window.addEventListener('message', e => {
+    if (e.origin !== location.origin || !e.data || e.data.type !== 'ball:inset') return;
+    const n = Number(e.data.bottom);
+    if (isFinite(n) && n >= 0 && n !== embedBottom) { embedBottom = n; resize(); }
+  });
 }
+function tellHost(msg) { if (EMBED && window.parent !== window) { try { window.parent.postMessage(msg, location.origin); } catch (err) {} } }
 
 /* ============================================================
    Shared bits: canvas, colours, sound, buzz, ripples, text
@@ -250,8 +314,13 @@ function newBackground() {
   document.body.style.background = next;
   const meta = document.querySelector('meta[name=theme-color]');
   if (meta) meta.content = next;
+  tellHost({ type: 'ball:bg', color: next });
 }
 function paintBackground(now) {
+  if (EMBED) {
+    lavaStep(now);
+    if (gl) { drawLavaGL(); ctx.clearRect(0, 0, W, H); return; }      // the lava canvas behind shows through
+  }
   const fade = bgPrev ? Math.min(1, (now - bgFadeStart) / 260) : 1;
   if (bgPrev && fade < 1) {
     ctx.fillStyle = bgPrev.color; ctx.fillRect(0, 0, W, H);
@@ -260,7 +329,240 @@ function paintBackground(now) {
     bgPrev = null;
     ctx.fillStyle = bg.color; ctx.fillRect(0, 0, W, H);
   }
+  if (EMBED) { drawLava2D(); if (texture) ctx.drawImage(texture, 0, 0, W, H); }
 }
+// ?embed only: the lava lamp. Soft round washes of colour sit on the edges of the page; each slowly lets go
+// of a second round wash that drifts across to the far side, lingers and comes back. Nothing has a hard
+// edge: every wash fades out to nothing, and where two colours overlap they blend. Every time the ball
+// hits an edge (top, bottom or sides) a wash of a new colour appears at that spot, quickly at first and
+// then spreading slowly (or, if there is one there already, that one turns a new colour); the oldest one
+// fades away to make room.
+// Each wash is a round shape with a pull that is strongest at its middle and gone at twice its radius;
+// the stronger the pulls add up at a pixel the more colour it gets, and the colour is a blend of the shapes
+// pulling on it. That is worked out per pixel on the graphics card, or, where that is not available, on a
+// small grid stretched over the page.
+const STILL = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const LAVA_COLOURS = [            // dusty, muted versions, close to the portfolio's wine and blush
+  [172, 80, 120],    // rose
+  [116, 94, 164],    // mauve
+  [192, 106, 92],    // terracotta
+  [86, 94, 152],     // slate blue
+  [198, 138, 92],    // sand
+  [84, 132, 134],    // sage teal
+  [204, 142, 152],   // blush
+];
+const LAVA_MAX = 6, LAVA_SHAPES = 24;
+let lava = [], lavaNext = 0, lavaLast = 0, lavaSpawnAt = 0, lavaShapes = [];
+function lavaPool(edge, u, grown, phase) {
+  return {
+    c: LAVA_COLOURS[lavaNext % LAVA_COLOURS.length].slice(), to: LAVA_COLOURS[lavaNext++ % LAVA_COLOURS.length], pulse: 0,
+    edge, u, g: grown, pop: grown, fade: 1, dying: false,
+    size: 0.23 + Math.random() * 0.08,              // the wash's radius, as a share of the page
+    speed: 0.038 + Math.random() * 0.026,           // one full rise and return takes about two minutes
+    phase, sway: Math.random() * TAU,
+  };
+}
+function lavaSpawn(x, y) {
+  const now = performance.now();
+  if (now - lavaSpawnAt < 120) return;              // one touch is one hit
+  lavaSpawnAt = now;
+  const d = [y, W - x, FLOOR - y, x];               // how far the hit was from the top, right, bottom and left
+  const edge = d.indexOf(Math.min(...d));
+  const u = edge % 2 === 0 ? clamp(x / W, 0.04, 0.96) : clamp(y / FLOOR, 0.04, 0.96);
+  // Every hit changes something. Beside a wash that is already on that edge, the wash turns a new colour
+  // and swells for a moment; anywhere else a new wash appears.
+  const near = lava.find(l => !l.dying && l.edge === edge && Math.abs(l.u - u) < 0.16);
+  if (near) { near.to = LAVA_COLOURS[lavaNext++ % LAVA_COLOURS.length]; near.pulse = 1; return; }
+  lava.push(lavaPool(edge, u, 0, 0));
+  const live = lava.filter(l => !l.dying);
+  if (live.length > LAVA_MAX) live[0].dying = true;
+  while (lava.length > 12) lava.splice(lava.findIndex(l => l.dying), 1);     // after a flurry of hits, drop the oldest fading ones
+}
+// move everything on, and list the round shapes to draw: where, how big, how stretched, what colour
+function lavaStep(now) {
+  const t = STILL ? 0 : now / 1000;
+  const dt = lavaLast ? Math.min(0.1, Math.max(0, (now - lavaLast) / 1000)) : 0;
+  lavaLast = now;
+  if (!lava.length) {
+    lava.push(lavaPool(2, 0.26, 1, 0.6), lavaPool(0, 0.70, 1, 2.4), lavaPool(1, 0.50, 1, 4.0), lavaPool(3, 0.42, 1, 5.3));
+  }
+  const page = Math.sqrt(W * H);
+  lavaShapes = [];
+  for (let i = lava.length - 1; i >= 0; i--) {
+    const l = lava[i];
+    // a new wash shows up at once (over half its size in half a second), then takes a quarter of a minute
+    // to spread to its full size; the oldest fades away over a few seconds
+    l.pop = clamp(l.pop + dt / 0.5, 0, 1); l.g = clamp(l.g + dt / 14, 0, 1);
+    l.pulse = Math.max(0, l.pulse - dt / 1.6);
+    const mixIn = 1 - Math.exp(-dt / 0.3);                               // a change of colour takes about a second
+    for (let k = 0; k < 3; k++) l.c[k] += (l.to[k] - l.c[k]) * mixIn;
+    if (l.dying) { l.fade = clamp(l.fade - dt / 4, 0, 1); if (l.fade <= 0) { lava.splice(i, 1); continue; } }
+    const across = l.edge % 2 === 0;                                    // a pool on the top or bottom edge
+    const span = across ? FLOOR : W;                                    // how far it is to the opposite edge
+    const u = l.u + 0.05 * Math.sin(t * 0.017 + l.sway);                // it creeps along its edge a little
+    const ex = across ? u * W : (l.edge === 1 ? W : 0), ey = across ? (l.edge === 2 ? FLOOR : 0) : u * FLOOR;
+    const nx = across ? 0 : (l.edge === 1 ? -1 : 1), ny = across ? (l.edge === 2 ? -1 : 1) : 0;   // pointing into the page
+    const ease = v => v * v * (3 - 2 * v);
+    const grown = (0.6 * ease(l.pop) + 0.4 * ease(l.g)) * ease(l.fade);
+    const R = l.size * page * grown * (1 + 0.05 * Math.sin(t * 0.09 + l.sway) + 0.1 * l.pulse * l.pulse);
+    if (R < 1) continue;
+    const turn = t * l.speed + l.phase, out = Math.pow(0.5 - 0.5 * Math.cos(turn), 1.4);
+    const reach = (0.35 * R + out * span * 0.78 * ease(l.g)) * ease(l.fade);   // how far the blob is from its edge
+    const side = 0.14 * R * Math.sin(t * 0.05 + l.sway * 2);
+    // the wash on the edge, a little way into the page so its middle shows
+    lavaShapes.push({ x: ex + nx * 0.22 * R, y: ey + ny * 0.22 * R, r2: R * R, s: [1, 1], c: l.c });
+    // and the one it lets go of: round too, a bit smaller
+    const hr = 0.62 * R;
+    lavaShapes.push({ x: ex + nx * reach + (across ? side : 0), y: ey + ny * reach + (across ? 0 : side), r2: hr * hr, s: [1, 1], c: l.c });
+  }
+  if (lavaShapes.length > LAVA_SHAPES) lavaShapes.length = LAVA_SHAPES;
+}
+
+// drawn by the graphics card on its own canvas behind the main one, where that is available
+let lavaEl = null, gl = null, lavaLoc = null, lavaTried = false;
+const lavaXY = new Float32Array(LAVA_SHAPES * 4), lavaStretch = new Float32Array(LAVA_SHAPES * 2), lavaRGB = new Float32Array(LAVA_SHAPES * 3);
+function lavaSetup() {
+  try {
+    lavaEl = document.createElement('canvas');
+    lavaEl.setAttribute('aria-hidden', 'true');
+    lavaEl.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none';
+    gl = lavaEl.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
+    if (!gl) { lavaEl = null; return; }
+    const make = (type, src) => {
+      const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+      if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+      return s;
+    };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, make(gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'));
+    gl.attachShader(prog, make(gl.FRAGMENT_SHADER, `
+      #ifdef GL_FRAGMENT_PRECISION_HIGH
+      precision highp float;
+      #else
+      precision mediump float;
+      #endif
+      uniform vec2 uSize;            // the page, in CSS pixels
+      uniform float uScale;          // canvas pixels per CSS pixel
+      uniform int uCount;
+      uniform vec4 uShape[${LAVA_SHAPES}];     // x, y, radius squared
+      uniform vec2 uStretch[${LAVA_SHAPES}];
+      uniform vec3 uColour[${LAVA_SHAPES}];
+      uniform vec3 uBase;
+      uniform vec2 uBand;            // where the darker band behind the page's own text starts and is full
+      float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+      void main() {
+        vec2 p = vec2(gl_FragCoord.x, uSize.y * uScale - gl_FragCoord.y) / uScale;
+        float f = 0., ws = 0.; vec3 c = vec3(0.);
+        for (int i = 0; i < ${LAVA_SHAPES}; i++) {
+          if (i >= uCount) break;
+          vec2 d = (p - uShape[i].xy) * uStretch[i];
+          float q = dot(d, d) / (uShape[i].z * 4.);                // 0 at the shape's middle, 1 at twice its radius
+          float v = q < 1. ? (1. - q) * (1. - q) * (1. - q) * 2.37 : 0., w = v;       // exactly 1 at its radius, nothing far away
+          f += v; ws += w; c += w * uColour[i];
+        }
+        c = ws > 0. ? c / ws : uBase;
+        vec2 uv = p / uSize;
+        vec3 col = uBase * (1.12 - 0.3 * length(uv - vec2(0.1, 0.0)));       // the liquid: a little lighter top left
+        float wax = smoothstep(0.0, 2.1, f);                                   // no edge at all: the colour fades out to nothing
+        float deep = clamp((f - 1.) / 1.5, 0., 1.);
+        col = mix(col, c * (0.96 + 0.08 * deep), wax * 0.92);
+        col = mix(col, vec3(0.09, 0.03, 0.055), smoothstep(uBand.x, uBand.y, p.y) * 0.66);
+        col += (hash(gl_FragCoord.xy) - 0.5) * 0.055;                          // fine grain
+        gl_FragColor = vec4(col, 1.);
+      }`));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const a = gl.getAttribLocation(prog, 'a');
+    gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    lavaLoc = {};
+    for (const name of ['uSize', 'uScale', 'uCount', 'uShape', 'uStretch', 'uColour', 'uBase', 'uBand']) lavaLoc[name] = gl.getUniformLocation(prog, name);
+    document.body.insertBefore(lavaEl, canvas);     // behind the main canvas, which is now see-through
+  } catch (err) { gl = null; lavaEl = null; }
+}
+function lavaResize() {
+  if (!gl) return;
+  const scale = Math.min(dpr, 1.5);                 // soft shapes do not need every last pixel
+  lavaEl.width = Math.round(W * scale); lavaEl.height = Math.round(H * scale);
+  gl.viewport(0, 0, lavaEl.width, lavaEl.height);
+}
+function drawLavaGL() {
+  const n = lavaShapes.length;
+  for (let i = 0; i < n; i++) {
+    const s = lavaShapes[i];
+    lavaXY[i * 4] = s.x; lavaXY[i * 4 + 1] = s.y; lavaXY[i * 4 + 2] = s.r2;
+    lavaStretch[i * 2] = s.s[0]; lavaStretch[i * 2 + 1] = s.s[1];
+    lavaRGB[i * 3] = s.c[0] / 255; lavaRGB[i * 3 + 1] = s.c[1] / 255; lavaRGB[i * 3 + 2] = s.c[2] / 255;
+  }
+  const base = bg.color.match(/[0-9a-f]{2}/gi).map(h => parseInt(h, 16) / 255);
+  gl.uniform2f(lavaLoc.uSize, W, H); gl.uniform1f(lavaLoc.uScale, lavaEl.width / W); gl.uniform1i(lavaLoc.uCount, n);
+  gl.uniform4fv(lavaLoc.uShape, lavaXY); gl.uniform2fv(lavaLoc.uStretch, lavaStretch); gl.uniform3fv(lavaLoc.uColour, lavaRGB);
+  gl.uniform3f(lavaLoc.uBase, base[0], base[1], base[2]);
+  gl.uniform2f(lavaLoc.uBand, embedBottom > 0 ? H - embedBottom - 20 : H * 2, embedBottom > 0 ? H - embedBottom * 0.5 : H * 3);
+  gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+}
+// the same picture without the graphics card: softer, worked out on a small grid
+let lavaCanvas = null, lavaCtx = null, lavaImg = null;
+function drawLava2D() {
+  const long = 160, gw = W >= H ? long : Math.max(2, Math.round(long * W / H)), gh = W >= H ? Math.max(2, Math.round(long * H / W)) : long;
+  if (!lavaCanvas || lavaCanvas.width !== gw || lavaCanvas.height !== gh) {
+    lavaCanvas = document.createElement('canvas'); lavaCanvas.width = gw; lavaCanvas.height = gh;
+    lavaCtx = lavaCanvas.getContext('2d'); lavaImg = lavaCtx.createImageData(gw, gh);
+  }
+  const n = lavaShapes.length, d = lavaImg.data;
+  for (let j = 0, o = 0; j < gh; j++) {
+    const y = (j + 0.5) / gh * H;
+    for (let i = 0; i < gw; i++, o += 4) {
+      const x = (i + 0.5) / gw * W;
+      let f = 0, ws = 0, cr = 0, cg = 0, cb = 0;
+      for (let k = 0; k < n; k++) {
+        const s = lavaShapes[k], dx = (x - s.x) * s.s[0], dy = (y - s.y) * s.s[1], q = (dx * dx + dy * dy) / (s.r2 * 4);
+        const v = q < 1 ? (1 - q) * (1 - q) * (1 - q) * 2.37 : 0, w = v;
+        f += v; ws += w; cr += w * s.c[0]; cg += w * s.c[1]; cb += w * s.c[2];
+      }
+      let a = clamp(f / 2.1, 0, 1); a = a * a * (3 - 2 * a);
+      if (ws > 0) { d[o] = cr / ws; d[o + 1] = cg / ws; d[o + 2] = cb / ws; }
+      d[o + 3] = a * 228;
+    }
+  }
+  lavaCtx.putImageData(lavaImg, 0, 0);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(lavaCanvas, 0, 0, W, H);
+}
+// ?embed only: a see-through layer of soft light, shade and fine grain, painted once per size and laid
+// over whatever colour the background is.
+let texture = null;
+function makeTexture() {
+  const t = document.createElement('canvas'); t.width = canvas.width; t.height = canvas.height;
+  const c = t.getContext('2d'), w = t.width, h = t.height, far = Math.max(w, h);
+  const glow = (x, y, r, rgb, a) => {
+    const g = c.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(' + rgb + ',' + a + ')'); g.addColorStop(1, 'rgba(' + rgb + ',0)');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+  };
+  glow(w * 0.10, h * 0.05, far * 0.70, '255,190,160', 0.10);     // a little warm light from the top left
+  glow(w * 0.90, h * 1.05, far * 0.70, '14,4,18', 0.34);         // shade in the bottom right
+  if (embedBottom > 0) {                                          // darker behind the page's own text, so it stays readable
+    const top = Math.max(0, h - (embedBottom + 90) * (h / H)), band = c.createLinearGradient(0, top, 0, h);
+    band.addColorStop(0, 'rgba(26,8,16,0)'); band.addColorStop(0.55, 'rgba(26,8,16,0.6)'); band.addColorStop(1, 'rgba(26,8,16,0.78)');
+    c.fillStyle = band; c.fillRect(0, top, w, h - top);
+  }
+  // grain: a small tile of random light and dark specks, one per screen pixel
+  const n = document.createElement('canvas'); n.width = n.height = 160;
+  const nc = n.getContext('2d'), img = nc.createImageData(160, 160);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.random();
+    img.data[i] = img.data[i + 1] = img.data[i + 2] = v < 0.5 ? 0 : 255;
+    img.data[i + 3] = Math.round(Math.abs(v - 0.5) * 2 * 30);
+  }
+  nc.putImageData(img, 0, 0);
+  c.fillStyle = c.createPattern(n, 'repeat'); c.fillRect(0, 0, w, h);
+  t.key = textureKey();
+  return t;
+}
+function textureKey() { return canvas.width + 'x' + canvas.height + ':' + embedBottom; }
 
 // sound: tiny synthesised blips, no files. Browsers only allow sound after the first tap.
 const SILENT_WAV = 'data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==';
@@ -312,8 +614,37 @@ const Sound = {
     return this._noise;
   },
   pop() {
-    // "Bloop": wet and playful, the pitch rising like a water bubble (Eeza's pick, 14 Nov 2026)
-    this.play('sine', rnd(260, 340), rnd(650, 800), 0.09, 0.35);
+    if (!this.on || !this.ctx || this.ctx.state !== 'running') return;
+    this.popInto(this.ctx, this.ctx.currentTime);
+  },
+  // A bubble of bubble wrap giving way (replaces the rising "bloop" of 14 Nov 2026). Four parts, each a
+  // little different every time: the crack of the film splitting, the snap on top of it, the short low
+  // knock of the air getting out, and a few faint ticks as the plastic settles.
+  popInto(c, t) {
+    const out = c.createGain(); out.gain.value = rnd(0.8, 1); out.connect(c.destination);
+    const burst = (at, kind, freq, q, peak, dur, rate) => {
+      const src = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = this.noise(); src.playbackRate.value = rate || 1;
+      f.type = kind; f.frequency.value = freq; f.Q.value = q;
+      g.gain.setValueAtTime(0.0001, at);
+      g.gain.exponentialRampToValueAtTime(peak, at + 0.0012);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + dur);
+      src.connect(f).connect(g).connect(out);
+      src.start(at, rnd(0, 0.05)); src.stop(at + dur + 0.01);
+    };
+    const size = rnd(0.85, 1.2);                                  // a bigger bubble pops lower
+    burst(t, 'bandpass', 1900 / size, 0.9, 1.5, 0.045, rnd(0.9, 1.2));       // the crack
+    burst(t, 'highpass', 5200, 0.7, 0.4, 0.012);                             // the snap
+    const o = c.createOscillator(), g = c.createGain();          // the knock of air
+    o.type = 'sine';
+    o.frequency.setValueAtTime(620 / size, t);
+    o.frequency.exponentialRampToValueAtTime(130 / size, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.42, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+    o.connect(g).connect(out); o.start(t); o.stop(t + 0.09);
+    for (let k = 0, n = 2 + ((Math.random() * 3) | 0); k < n; k++)             // the film settling
+      burst(t + rnd(0.03, 0.11), 'highpass', rnd(2800, 4800), 0.7, rnd(0.03, 0.08), 0.007);
   },
   twang(st){ const f = 150 + st * 110; this.play('sawtooth', f * 1.6, f, 0.3, 0.1); this.play('triangle', f * 2.02, f * 1.97, 0.55, 0.07); },
   snap()   { this.play('square', 900, 80, 0.12, 0.18); },
@@ -367,18 +698,21 @@ function setText() {
 function drawRipples(now) {
   for (let i = ripples.length - 1; i >= 0; i--) {
     const rp = ripples[i];
-    const p = (now - rp.t) / 420;
+    const p = (now - rp.t) / (EMBED ? 700 : 420);
     if (p >= 1) { ripples.splice(i, 1); continue; }
     ctx.beginPath();
     ctx.arc(rp.x, rp.y, rp.size * (0.2 + p * 0.8), 0, TAU);
     ctx.strokeStyle = SETTINGS.textColor;
-    ctx.globalAlpha = (1 - p) * 0.5;
-    ctx.lineWidth = 2 * (1 - p) + 0.5;
+    ctx.globalAlpha = (1 - p) * (EMBED ? 0.06 : 0.5);                // almost gone on the password page: the new blob does the work
+    ctx.lineWidth = EMBED ? 1 : 2 * (1 - p) + 0.5;
     ctx.stroke();
     ctx.globalAlpha = 1;
   }
 }
-function ripple(x, y, size) { ripples.push({ x, y, t: performance.now(), size }); }
+function ripple(x, y, size) {
+  ripples.push({ x, y, t: performance.now(), size });
+  if (EMBED) lavaSpawn(x, y);
+}
 
 /* ============================================================
    TOY 1: the ball
@@ -695,197 +1029,337 @@ function hexToHsl(hex) {
   let h = max === r ? (g - b) / d + (g < b ? 6 : 0) : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
   return [h * 60, sat, l];
 }
+// The sheet comes in a few versions: the shape of the bubbles and the colour of the plastic.
+const WRAP_STYLES = [
+  { key: 'hearts',  name: 'Hearts',  shape: 'heart',  rgb: [206, 186, 236] },   // lilac
+  { key: 'classic', name: 'Classic', shape: 'round',  rgb: [186, 214, 234] },   // ice blue
+  { key: 'stars',   name: 'Stars',   shape: 'star',   rgb: [246, 216, 156] },   // butter
+  { key: 'pillows', name: 'Pillows', shape: 'pillow', rgb: [244, 190, 204] },   // pink
+];
+// Each version has two photographs of one bubble on its film, blown up and popped (ball/wrap/). They are
+// loaded the first time the version is shown; until then, or if they fail, the sheet is drawn by hand below.
+// WRAP_FIT: how big to show the photo against a cell, and how far to nudge it so the bubble sits in the middle.
+const WRAP_FIT = { hearts: [1.13, 0, 0], classic: [1.25, -0.012, 0.035], stars: [1.09, 0.008, -0.012], pillows: [1.04, 0, -0.03] };
+const WRAP_PHOTOS = {};
+function wrapPhotos(key) {
+  let p = WRAP_PHOTOS[key];
+  if (p) return p;
+  p = WRAP_PHOTOS[key] = { ready: false, left: 2 };
+  for (const state of ['puffed', 'popped']) {
+    const im = new Image();
+    im.onload = () => { if (--p.left === 0) { p.ready = true; if (toy === Wrap) Wrap.layout(); } };
+    im.src = '/ball/wrap/' + key + '-' + state + '.jpg';
+    p[state] = im;
+  }
+  return p;
+}
+// Each shape as an outline round (0, 0), about r from the middle to its edge.
+const WRAP_SHAPES = {
+  heart(c, r) {
+    c.moveTo(0, 0.92 * r);
+    c.bezierCurveTo(-0.55 * r, 0.55 * r, -1.02 * r, 0.12 * r, -1.02 * r, -0.34 * r);
+    c.bezierCurveTo(-1.02 * r, -0.72 * r, -0.74 * r, -0.95 * r, -0.46 * r, -0.95 * r);
+    c.bezierCurveTo(-0.24 * r, -0.95 * r, -0.08 * r, -0.83 * r, 0, -0.66 * r);
+    c.bezierCurveTo(0.08 * r, -0.83 * r, 0.24 * r, -0.95 * r, 0.46 * r, -0.95 * r);
+    c.bezierCurveTo(0.74 * r, -0.95 * r, 1.02 * r, -0.72 * r, 1.02 * r, -0.34 * r);
+    c.bezierCurveTo(1.02 * r, 0.12 * r, 0.55 * r, 0.55 * r, 0, 0.92 * r);
+    c.closePath();
+  },
+  round(c, r) { c.moveTo(0.96 * r, 0); c.arc(0, 0, 0.96 * r, 0, TAU); c.closePath(); },
+  star(c, r) {                                     // a puffy five-pointed star: every corner rounded off
+    const pts = [];
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, d = (i % 2 ? 0.64 : 1.22) * r; pts.push([Math.cos(a) * d, Math.sin(a) * d + 0.06 * r]); }
+    const mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+    const m = mid(pts[9], pts[0]); c.moveTo(m[0], m[1]);
+    for (let i = 0; i < 10; i++) { const n = mid(pts[i], pts[(i + 1) % 10]); c.quadraticCurveTo(pts[i][0], pts[i][1], n[0], n[1]); }
+    c.closePath();
+  },
+  pillow(c, r) {
+    const s = 0.92 * r, k = 0.42 * r;
+    c.moveTo(-s + k, -s); c.lineTo(s - k, -s); c.quadraticCurveTo(s, -s, s, -s + k);
+    c.lineTo(s, s - k); c.quadraticCurveTo(s, s, s - k, s);
+    c.lineTo(-s + k, s); c.quadraticCurveTo(-s, s, -s, s - k);
+    c.lineTo(-s, -s + k); c.quadraticCurveTo(-s, -s, -s + k, -s);
+    c.closePath();
+  },
+};
 const Wrap = {
   key: 'wrap',
-  bubbles: [], R: 0, allPoppedAt: 0, pops: 0, lights: [], scene: null, sceneCtx: null,
+  style: 0, bubbles: [], R: 0, cell: 0, cols: 0, rows: 0, box: null, built: '',
+  sheet: null, dome: null, flats: [], spriteSize: 0, margin: 0, hitPath: null, hitCtx: null,
+  photo: null, puffed: null, popped: null, nudge: [0, 0],
+  allPoppedAt: 0, pops: 0,
   enter() {
     this.layout();
-    if (!this.lights.length) this.makeLights();
     this.inflate();
     showHint(this.key, 'pop them');
   },
+  setStyle(i) {
+    if (i === this.style) return;
+    this.style = i;
+    this.layout();
+    this.inflate();
+  },
+  // colours worked out from the plastic's own colour
+  tint(t) { return WRAP_STYLES[this.style].rgb.map(v => Math.round(v + (255 - v) * t)); },
+  shade(t) { return WRAP_STYLES[this.style].rgb.map((v, k) => Math.round(v * (1 - t) + v * [0.32, 0.26, 0.42][k] * t)); },
+  css(rgb, a) { return 'rgba(' + rgb[0] + ',' + rgb[1] + ',' + rgb[2] + ',' + (a === undefined ? 1 : a) + ')'; },
   layout() {
-    // a sheet of closely packed bubbles in offset rows
-    const top = 56, areaH = FLOOR - top - 6;
-    const cell = clamp(Math.min(W, FLOOR) / 4.3, 66, 124);
-    const cols = Math.max(2, Math.floor((W - 12) / cell));
-    const rowH = cell * 0.88;
-    const rows = Math.max(2, Math.floor(areaH / rowH));
-    this.R = cell * 0.46;
-    const gridW = cols * cell + cell / 2, gridH = rows * rowH;
-    const ox = (W - gridW) / 2 + cell / 2, oy = top + (areaH - gridH) / 2 + rowH / 2;
-    const old = this.bubbles;
+    // one sheet in the middle of the play area, under the row of versions and the hint
+    const top = 104, bottom = FLOOR - 34;            // the count sits under the sheet
+    const areaW = W - 28, areaH = Math.max(200, bottom - top);
+    let cell = clamp(Math.sqrt(areaW * areaH / 18), 60, 128);
+    const pad = cell * 0.2;
+    const cols = clamp(Math.floor((areaW - pad * 2) / cell), 3, 7), rows = clamp(Math.floor((areaH - pad * 2) / cell), 3, 6);
+    cell = Math.min(cell, (areaW - pad * 2) / cols, (areaH - pad * 2) / rows);
+    const w = cols * cell + pad * 2, h = rows * cell + pad * 2;
+    const x = (W - w) / 2, y = top + (areaH - h) / 2;
+    const same = cols === this.cols && rows === this.rows, old = this.bubbles;
+    this.cell = cell; this.cols = cols; this.rows = rows; this.R = cell * 0.4; this.box = { x, y, w, h, pad };
     this.bubbles = [];
     let i = 0;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++, i++) {
-      const prev = old[i];
+      const prev = same ? old[i] : null;
       this.bubbles.push({
-        x: ox + c * cell + (r % 2) * cell / 2, y: oy + r * rowH,
-        popped: prev ? prev.popped : false, born: prev ? prev.born : 0, phase: rnd(0, TAU),
-        creases: prev ? prev.creases : this.makeCreases(), sheen: prev ? prev.sheen : rnd(-0.6, 0.6),
+        x: x + pad + (c + 0.5) * cell, y: y + pad + (r + 0.5) * cell,
+        popped: prev ? prev.popped : false, born: prev ? prev.born : 0, poppedAt: prev ? prev.poppedAt : 0,
+        flat: prev ? prev.flat : (Math.random() * 6) | 0, flip: prev ? prev.flip : Math.random() < 0.5, phase: rnd(0, TAU),
       });
     }
-    this.scene = this.scene || document.createElement('canvas');
-    this.scene.width = Math.round(W * dpr); this.scene.height = Math.round(H * dpr);
-    this.sceneCtx = this.scene.getContext('2d');
+    const key = [this.style, cols, rows, cell.toFixed(1), dpr, wrapPhotos(WRAP_STYLES[this.style].key).ready].join(':');
+    if (key !== this.built) { this.built = key; this.build(); }
   },
-  makeCreases() {
-    // the wrinkles in the plastic: a few bright folds, a couple of soft glints, one dark fold
-    const list = [];
-    const n = 4 + Math.floor(Math.random() * 4);
-    for (let k = 0; k < n; k++) {
-      const a = rnd(0, TAU), len = rnd(0.5, 1.5);
-      const pts = [];
-      let x = Math.cos(a) * rnd(0.1, 0.7), y = Math.sin(a) * rnd(0.1, 0.7);
-      const dir = a + Math.PI / 2 + rnd(-0.7, 0.7);
-      const steps = 3 + Math.floor(Math.random() * 3);
-      for (let j = 0; j <= steps; j++) {
-        pts.push({ x, y });
-        x += Math.cos(dir + rnd(-0.5, 0.5)) * len / steps;
-        y += Math.sin(dir + rnd(-0.5, 0.5)) * len / steps;
+  // Everything that does not change is painted once, here. From the photos when they have loaded; otherwise
+  // drawn by hand: the sheet, one blown-up bubble and six flat ones.
+  build() {
+    const st = WRAP_STYLES[this.style], shape = WRAP_SHAPES[st.shape], R = this.R, { w, h } = this.box;
+    const css = this.css, base = st.rgb, white = a => 'rgba(255,255,255,' + a + ')';
+    const canvasFor = (cw, ch) => {
+      const cv = document.createElement('canvas'); cv.width = Math.ceil(cw * dpr); cv.height = Math.ceil(ch * dpr);
+      const c = cv.getContext('2d'); c.scale(dpr, dpr); return [cv, c];
+    };
+    this.hitPath = new Path2D(); shape(this.hitPath, R);
+    this.hitCtx = this.hitCtx || document.createElement('canvas').getContext('2d');
+    const ph = wrapPhotos(st.key);
+    this.photo = ph.ready ? ph : null;
+    if (this.photo) { this.buildFromPhotos(canvasFor); return; }
+    const crumple = (c, n, spread, small, big, lo, hi) => {                    // little flat faces of creased film catching the light
+      for (let k = 0; k < n; k++) {
+        const cx = rnd(-spread, spread), cy = rnd(-spread, spread), m = 3 + ((Math.random() * 3) | 0), a0 = rnd(0, TAU), size = rnd(small, big);
+        c.beginPath();
+        for (let j = 0; j < m; j++) { const a = a0 + j * TAU / m + rnd(-0.5, 0.5), d = size * rnd(0.45, 1); j ? c.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d) : c.moveTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d); }
+        c.closePath();
+        c.fillStyle = Math.random() < 0.72 ? white(rnd(lo, hi)) : css(this.shade(0.6), rnd(0.04, 0.11));
+        c.fill();
       }
-      list.push({ pts, alpha: rnd(0.25, 0.8), width: rnd(0.6, 1.8), dark: Math.random() < 0.25 });
+    };
+
+    // 1. the sheet: tinted film with a pressed edge, fine creases all over, and a soft shadow under it
+    const M = this.margin = 46;
+    let [cv, c] = canvasFor(w + M * 2, h + M * 2);
+    const sheetPath = inset => this.sheetPath(c, inset);
+    c.save(); c.shadowColor = 'rgba(0,0,0,0.30)'; c.shadowBlur = 30 * dpr; c.shadowOffsetY = 14 * dpr;
+    sheetPath(0); c.fillStyle = css(this.tint(0.12)); c.fill(); c.restore();
+    c.save(); sheetPath(0); c.clip();
+    c.translate(M + w / 2, M + h / 2);
+    crumple(c, Math.round(w * h / 230), Math.max(w, h) / 2, 2, 8, 0.06, 0.26);
+    c.translate(-M - w / 2, -M - h / 2);
+    const lit = c.createLinearGradient(M, M, M + w, M + h);
+    lit.addColorStop(0, white(0.26)); lit.addColorStop(0.45, white(0.02)); lit.addColorStop(1, css(this.shade(0.5), 0.12));
+    c.fillStyle = lit; c.fillRect(M, M, w, h);
+    c.restore();
+    sheetPath(5); c.lineWidth = 1.2; c.strokeStyle = white(0.55); c.stroke();                     // the pressed edge
+    sheetPath(6.4); c.lineWidth = 1; c.strokeStyle = css(this.shade(0.5), 0.16); c.stroke();
+    sheetPath(0.5); c.lineWidth = 1; c.strokeStyle = css(this.shade(0.4), 0.35); c.stroke();
+    this.sheet = cv;
+
+    // 2. a blown-up bubble: a glossy dome of clear plastic
+    const S = this.spriteSize = this.cell * 1.3;
+    const outline = (cc, r) => { cc.beginPath(); shape(cc, r); };
+    [cv, c] = canvasFor(S, S); c.translate(S / 2, S / 2);
+    c.save(); c.shadowColor = css(this.shade(0.75), 0.45); c.shadowBlur = R * 0.26 * dpr; c.shadowOffsetX = R * 0.05 * dpr; c.shadowOffsetY = R * 0.13 * dpr;
+    outline(c, R); c.fillStyle = css(base); c.fill(); c.restore();                                 // the shadow it casts on the sheet
+    c.save(); outline(c, R); c.clip();
+    let g = c.createRadialGradient(-R * 0.3, -R * 0.35, R * 0.05, 0, 0, R * 1.3);
+    g.addColorStop(0, css(this.tint(0.66))); g.addColorStop(0.42, css(this.tint(0.26))); g.addColorStop(0.8, css(base)); g.addColorStop(1, css(this.shade(0.3)));
+    c.fillStyle = g; c.fillRect(-S, -S, S * 2, S * 2);
+    for (const [wd, a] of [[0.34, 0.07], [0.2, 0.09], [0.09, 0.13]]) {                              // thicker, darker plastic towards the edge
+      outline(c, R); c.lineWidth = R * wd; c.strokeStyle = css(this.shade(0.7), a); c.stroke();
     }
-    const glints = [];
-    for (let k = 0; k < 2; k++) glints.push({ x: rnd(-0.5, 0.5), y: rnd(-0.5, 0.5), rx: rnd(0.15, 0.4), ry: rnd(0.06, 0.18), rot: rnd(0, Math.PI), alpha: rnd(0.15, 0.4) });
-    // broad facets: the flat planes of crumpled film that catch the light
-    const facets = [];
-    for (let k = 0; k < 3; k++) {
-      const cx = rnd(-0.45, 0.45), cy = rnd(-0.45, 0.45), pts = [];
-      const m = 3 + Math.floor(Math.random() * 3), a0 = rnd(0, TAU);
-      for (let j = 0; j < m; j++) { const a = a0 + j * TAU / m + rnd(-0.4, 0.4), d = rnd(0.2, 0.55); pts.push({ x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d }); }
-      facets.push({ pts, alpha: rnd(0.05, 0.16) });
+    g = c.createRadialGradient(R * 0.36, R * 0.38, 0, R * 0.36, R * 0.38, R * 0.8);               // light bouncing back up through the dome
+    g.addColorStop(0, white(0.62)); g.addColorStop(0.45, white(0.2)); g.addColorStop(1, white(0));
+    c.fillStyle = g; c.fillRect(-S, -S, S * 2, S * 2);
+    c.save(); c.translate(-R * 0.4, -R * 0.44); c.rotate(-0.72); c.scale(1, 0.52);                  // the window of light on its shoulder
+    g = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.46);
+    g.addColorStop(0, white(0.98)); g.addColorStop(0.45, white(0.6)); g.addColorStop(1, white(0));
+    c.fillStyle = g; c.fillRect(-R, -R, R * 2, R * 2); c.restore();
+    c.save(); c.translate(R * 0.5, R * 0.1); c.rotate(-0.9); c.scale(1, 0.3);                       // and a long soft streak down the other side
+    g = c.createRadialGradient(0, 0, 0, 0, 0, R * 0.5);
+    g.addColorStop(0, white(0.5)); g.addColorStop(1, white(0));
+    c.fillStyle = g; c.fillRect(-R, -R, R * 2, R * 2); c.restore();
+    c.restore();
+    g = c.createLinearGradient(-R, -R, R, R);
+    g.addColorStop(0, white(0.95)); g.addColorStop(0.5, white(0.25)); g.addColorStop(1, css(this.shade(0.7), 0.4));
+    outline(c, R); c.lineWidth = 1.3; c.strokeStyle = g; c.stroke();
+    outline(c, R * 1.11); c.lineWidth = 1; c.strokeStyle = white(0.4); c.stroke();                 // the seam pressed into the sheet round it
+    this.dome = cv;
+
+    // 3. six popped ones: the film lying flat and crumpled inside the same seam
+    this.flats = [];
+    for (let n = 0; n < 6; n++) {
+      [cv, c] = canvasFor(S, S); c.translate(S / 2, S / 2);
+      c.save(); outline(c, R); c.clip();
+      c.fillStyle = css(this.shade(0.1)); c.fillRect(-S, -S, S * 2, S * 2);
+      crumple(c, 9, R * 0.7, R * 0.3, R * 0.8, 0.05, 0.2);                                           // broad soft folds
+      crumple(c, 26, R * 0.85, R * 0.05, R * 0.2, 0.1, 0.4);                                        // and small crinkles
+      c.lineCap = 'round'; c.lineJoin = 'round';
+      const hub = [rnd(-0.25, 0.25) * R, rnd(-0.2, 0.3) * R];                                        // a few creases run out from where it gave way
+      for (let k = 0; k < 5; k++) {
+        const a = rnd(0, TAU); let x = hub[0] + Math.cos(a) * R * rnd(0.05, 0.25), y = hub[1] + Math.sin(a) * R * rnd(0.05, 0.25);
+        c.beginPath(); c.moveTo(x, y);
+        for (let j = 0; j < 3; j++) { const a2 = a + rnd(-0.7, 0.7), d = R * rnd(0.15, 0.34); x += Math.cos(a2) * d; y += Math.sin(a2) * d; c.lineTo(x, y); }
+        c.lineWidth = rnd(0.6, 1.2);
+        c.strokeStyle = k % 3 === 2 ? css(this.shade(0.75), rnd(0.1, 0.2)) : white(rnd(0.25, 0.55));
+        c.stroke();
+      }
+      const dip = c.createRadialGradient(0, 0, R * 0.2, 0, 0, R * 1.05);                               // it sits lower than the sheet now
+      dip.addColorStop(0, css(this.shade(0.7), 0)); dip.addColorStop(1, css(this.shade(0.7), 0.2));
+      c.fillStyle = dip; c.fillRect(-S, -S, S * 2, S * 2);
+      for (const [wd, a] of [[0.3, 0.06], [0.14, 0.09]]) { outline(c, R); c.lineWidth = R * wd; c.strokeStyle = css(this.shade(0.7), a); c.stroke(); }
+      c.restore();
+      outline(c, R); c.lineWidth = 1.1; c.strokeStyle = white(0.6); c.stroke();
+      outline(c, R * 1.11); c.lineWidth = 1; c.strokeStyle = white(0.35); c.stroke();
+      this.flats.push(cv);
     }
-    return { list, glints, facets };
   },
-  makeLights() {
-    this.lights = [];
-    for (let i = 0; i < 6; i++) this.lights.push({ x: rnd(0.1, 0.9), y: rnd(0.1, 0.9), r: rnd(0.35, 0.7), vx: rnd(-0.02, 0.02), vy: rnd(-0.015, 0.015), hueShift: [0, 35, -35, 180, 60, -70][i], alpha: rnd(0.55, 0.9) });
+  sheetPath(c, inset) {
+    const M = this.margin, { w, h } = this.box;
+    const x0 = M + inset, y0 = M + inset, x1 = M + w - inset, y1 = M + h - inset, k = Math.max(2, this.cell * 0.14 - inset);
+    c.beginPath(); c.moveTo(x0 + k, y0); c.lineTo(x1 - k, y0); c.quadraticCurveTo(x1, y0, x1, y0 + k); c.lineTo(x1, y1 - k); c.quadraticCurveTo(x1, y1, x1 - k, y1);
+    c.lineTo(x0 + k, y1); c.quadraticCurveTo(x0, y1, x0, y1 - k); c.lineTo(x0, y0 + k); c.quadraticCurveTo(x0, y0, x0 + k, y0); c.closePath();
   },
-  drawScene(c) {
-    // coloured light behind the sheet, tuned to the page colour
-    let [h, sat, l] = hexToHsl(bg.color);
-    if (sat < 0.2) { h = 325; sat = 0.8; }
-    c.fillStyle = bg.color; c.fillRect(0, 0, W, H);
-    const base = Math.max(W, H);
-    for (const L of this.lights) {
-      const hue = (h + L.hueShift + 360) % 360;
-      const g = c.createRadialGradient(L.x * W, L.y * H, 0, L.x * W, L.y * H, L.r * base);
-      g.addColorStop(0, `hsla(${hue}, 90%, 62%, ${L.alpha})`);
-      g.addColorStop(0.5, `hsla(${hue}, 85%, 55%, ${L.alpha * 0.35})`);
-      g.addColorStop(1, `hsla(${hue}, 80%, 50%, 0)`);
-      c.fillStyle = g; c.fillRect(0, 0, W, H);
+  // The photo version. The sheet is the blown-up photo laid once per bubble, each with soft edges so the film
+  // of one runs into the film of the next; a popped bubble is the popped photo laid over its place.
+  buildFromPhotos(canvasFor) {
+    const ph = this.photo, cell = this.cell, { x, y, w, h } = this.box;
+    const [zoom, ox, oy] = WRAP_FIT[WRAP_STYLES[this.style].key];
+    const T = this.spriteSize = cell * zoom;
+    this.nudge = [ox * T, oy * T];
+    const edge = Math.min(0.62 * cell, T / 2 - Math.max(Math.abs(ox), Math.abs(oy)) * T), solid = Math.min(0.44 * cell, edge - 0.09 * cell);
+    // The light falls off across each photo, which would show as a line where one copy meets the next. Read
+    // the film in the four corners and darken the brighter ones to match the dimmest.
+    const probe = document.createElement('canvas'); probe.width = probe.height = 20;
+    const pc = probe.getContext('2d'); pc.drawImage(ph.puffed, 0, 0, 20, 20);
+    const at = (cx, cy) => { const d = pc.getImageData(cx, cy, 2, 2).data; return [0, 1, 2].map(k => (d[k] + d[k + 4] + d[k + 8] + d[k + 12]) / 4); };
+    const corners = [at(0, 0), at(18, 0), at(0, 18), at(18, 18)];
+    const film = [0, 1, 2].map(k => Math.round(Math.min(...corners.map(v => v[k]))));
+    const gain = v => 'rgb(' + v.map((n, k) => Math.round(255 * film[k] / Math.max(1, n))).join(',') + ')';
+    const even = document.createElement('canvas'); even.width = even.height = 2;
+    const ec = even.getContext('2d');
+    corners.forEach((v, i) => { ec.fillStyle = gain(v); ec.fillRect(i % 2, i >> 1, 1, 1); });
+    const soft = img => {
+      const [cv, c] = canvasFor(T, T);
+      c.drawImage(img, 0, 0, T, T);
+      c.globalCompositeOperation = 'multiply'; c.drawImage(even, 0, 0, T, T);
+      c.globalCompositeOperation = 'destination-in';
+      for (const across of [true, false]) {                       // fade out towards all four sides
+        const mid = T / 2 - (across ? ox : oy) * T, a = (edge - solid) / (edge * 2);
+        const g = across ? c.createLinearGradient(mid - edge, 0, mid + edge, 0) : c.createLinearGradient(0, mid - edge, 0, mid + edge);
+        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(a, '#000'); g.addColorStop(1 - a, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = g; c.fillRect(0, 0, T, T);
+      }
+      return cv;
+    };
+    this.puffed = soft(ph.puffed); this.popped = soft(ph.popped);
+
+    // a small piece of bare film (the photo's corner) to lay under everything
+    const iw = ph.puffed.naturalWidth, ih = ph.puffed.naturalHeight, part = 0.11;
+    const piece = Math.max(8, Math.round(cell * 0.5 * dpr));                      // stretched, so it reads as soft creases
+    const tile = document.createElement('canvas'); tile.width = tile.height = piece * 2;
+    const tc = tile.getContext('2d');
+    for (const [fx, fy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) {                // mirrored, so it repeats without a seam
+      tc.save(); tc.translate(piece, piece); tc.scale(fx, fy);
+      tc.drawImage(ph.puffed, 0, 0, iw * part, ih * part, -piece, -piece, piece, piece); tc.restore();
     }
-    // the plastic film: a faint diagonal sheen across the whole sheet
-    const sheen = c.createLinearGradient(0, 0, W, H);
-    sheen.addColorStop(0, 'rgba(255,255,255,0.10)'); sheen.addColorStop(0.35, 'rgba(255,255,255,0.02)');
-    sheen.addColorStop(0.6, 'rgba(255,255,255,0.12)'); sheen.addColorStop(1, 'rgba(255,255,255,0.03)');
-    c.fillStyle = sheen; c.fillRect(0, 0, W, H);
+    tc.globalCompositeOperation = 'multiply'; tc.fillStyle = gain(corners[0]); tc.fillRect(0, 0, piece * 2, piece * 2);
+    const dark = a => 'rgba(' + film.map(v => Math.round(v * 0.45)).join(',') + ',' + a + ')';
+
+    const M = this.margin = 46;
+    const [cv, c] = canvasFor(w + M * 2, h + M * 2);
+    c.save(); c.shadowColor = 'rgba(0,0,0,0.30)'; c.shadowBlur = 30 * dpr; c.shadowOffsetY = 14 * dpr;
+    this.sheetPath(c, 0); c.fillStyle = 'rgb(' + film.join(',') + ')'; c.fill(); c.restore();
+    c.save(); this.sheetPath(c, 0); c.clip();
+    c.save(); c.scale(1 / dpr, 1 / dpr); c.fillStyle = c.createPattern(tile, 'repeat'); c.fillRect(0, 0, cv.width, cv.height); c.restore();
+    for (const b of this.bubbles) {
+      c.save(); c.translate(M + b.x - x, M + b.y - y); c.scale(b.flip ? -1 : 1, 1);
+      c.drawImage(this.puffed, -T / 2 + this.nudge[0], -T / 2 + this.nudge[1], T, T);
+      c.restore();
+    }
+    c.restore();
+    this.sheetPath(c, 5); c.lineWidth = 1.2; c.strokeStyle = 'rgba(255,255,255,0.5)'; c.stroke();       // the pressed edge
+    this.sheetPath(c, 6.4); c.lineWidth = 1; c.strokeStyle = dark(0.14); c.stroke();
+    this.sheetPath(c, 0.5); c.lineWidth = 1; c.strokeStyle = dark(0.3); c.stroke();
+    this.sheet = cv;
   },
   inflate() {
     const now = performance.now();
-    this.bubbles.forEach((b, i) => { b.popped = false; b.born = now + (i % 7) * 40 + Math.floor(i / 7) * 60; });
+    this.bubbles.forEach((b, i) => { b.popped = false; b.born = now + (i % this.cols) * 45 + Math.floor(i / this.cols) * 70; });
     this.allPoppedAt = 0;
   },
   step(dt) {
-    for (const L of this.lights) {
-      L.x += L.vx * dt; L.y += L.vy * dt;
-      if (L.x < 0 || L.x > 1) L.vx = -L.vx;
-      if (L.y < 0 || L.y > 1) L.vy = -L.vy;
-    }
-    if (this.allPoppedAt && performance.now() - this.allPoppedAt > 1500) this.inflate();
-  },
-  drawCreases(cr, R, strength) {
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (const f of (cr.facets || [])) {
-      ctx.beginPath();
-      f.pts.forEach((q, i) => i ? ctx.lineTo(q.x * R, q.y * R) : ctx.moveTo(q.x * R, q.y * R));
-      ctx.closePath();
-      ctx.fillStyle = `rgba(255,255,255,${f.alpha * strength})`; ctx.fill();
-    }
-    for (const g of cr.glints) {
-      const grad = ctx.createRadialGradient(g.x * R, g.y * R, 0, g.x * R, g.y * R, g.rx * R);
-      grad.addColorStop(0, `rgba(255,255,255,${g.alpha * strength})`); grad.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.save(); ctx.translate(g.x * R, g.y * R); ctx.rotate(g.rot); ctx.scale(1, g.ry / g.rx); ctx.translate(-g.x * R, -g.y * R);
-      ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(g.x * R, g.y * R, g.rx * R, 0, TAU); ctx.fill(); ctx.restore();
-    }
-    if (!SETTINGS.wrapCreases) return;
-    ctx.save();
-    ctx.shadowColor = 'rgba(255,255,255,0.9)';
-    for (const f of cr.list) {
-      ctx.beginPath();
-      f.pts.forEach((q, i) => i ? ctx.lineTo(q.x * R, q.y * R) : ctx.moveTo(q.x * R, q.y * R));
-      ctx.lineWidth = f.width * R / 40;
-      ctx.shadowBlur = f.dark ? 0 : R * 0.08;
-      ctx.strokeStyle = f.dark ? `rgba(40,0,40,${0.18 * strength})` : `rgba(255,255,255,${f.alpha * strength})`;
-      ctx.stroke();
-    }
-    ctx.restore();
+    if (this.allPoppedAt && performance.now() - this.allPoppedAt > 1600) this.inflate();
   },
   draw(now) {
-    const sc = this.sceneCtx;
-    sc.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.drawScene(sc);
-    ctx.drawImage(this.scene, 0, 0, this.scene.width, this.scene.height, 0, 0, W, H);
-
-    const R = this.R;
+    const { x, y, w, h } = this.box, M = this.margin, S = this.spriteSize;
+    ctx.drawImage(this.sheet, x - M, y - M, w + M * 2, h + M * 2);
+    let done = 0;
+    const put = (b, img, s, alpha) => {
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(b.x, b.y); ctx.scale(b.flip ? -s : s, s);
+      ctx.drawImage(img, -S / 2 + this.nudge[0], -S / 2 + this.nudge[1], S, S); ctx.restore();
+    };
     for (const b of this.bubbles) {
-      if (b.popped) {
-        // flattened: the film lies on the sheet, crumpled, no dome
-        ctx.save();
-        ctx.translate(b.x, b.y);
-        ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU);
-        ctx.save(); ctx.clip();
-        ctx.fillStyle = 'rgba(0,0,0,0.10)'; ctx.fillRect(-R, -R, R * 2, R * 2);
-        this.drawCreases(b.creases, R * 1.15, 0.7);
-        ctx.restore();
-        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.28)'; ctx.stroke();
+      const age = (now - b.born) / 380;
+      if (this.photo) {                                         // the sheet already shows every bubble blown up
+        if (b.popped) {
+          done++;
+          const k = clamp((now - b.poppedAt) / 170, 0, 1);       // the film jumps as it gives way, then settles
+          put(b, this.popped, 1.07 - 0.07 * k * (2 - k), 1);
+        } else if (age < 1) {
+          put(b, this.popped, 1, 1);
+          if (age > 0) { const k = 1 - age; put(b, this.puffed, Math.max(0.6, 1 - 0.5 * k * k * Math.cos(age * 9)), clamp(age * 3, 0, 1)); }
+        }
+        continue;
+      }
+      if (b.popped || age < 0) {
+        if (b.popped) done++;
+        const k = b.popped ? clamp((now - b.poppedAt) / 150, 0, 1) : 1, s = 0.9 + 0.1 * k;          // a quick squash as it gives way
+        ctx.save(); ctx.translate(b.x, b.y); ctx.scale(b.flip ? -s : s, s);
+        ctx.drawImage(this.flats[b.flat], -S / 2, -S / 2, S, S);
         ctx.restore();
         continue;
       }
-      const age = (now - b.born) / 380;
-      if (age < 0) continue;
       let s;
-      if (age < 1) { const k = 1 - age; s = Math.max(0, 1 - k * k * Math.cos(age * 9)); }
-      else s = 1 + 0.012 * Math.sin(now / 800 + b.phase);
-      ctx.save();
-      ctx.translate(b.x, b.y);
-      ctx.scale(s, s);
-      // the seam ring pressed into the sheet around the bubble
-      ctx.beginPath(); ctx.arc(0, 0, R * 1.08, 0, TAU);
-      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,255,255,0.16)'; ctx.stroke();
-      ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU);
-      ctx.save();
-      ctx.clip();
-      // the dome is a lens: the light behind, magnified and a touch brighter
-      const z = 1.18;
-      ctx.drawImage(this.scene, 0, 0, this.scene.width, this.scene.height, -b.x * z, -b.y * z, W * z, H * z);
-      ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(-R, -R, R * 2, R * 2);
-      // the plastic thickens towards the edge: a dark rim fading inwards
-      const rim = ctx.createRadialGradient(0, 0, R * 0.55, 0, 0, R);
-      rim.addColorStop(0, 'rgba(60,0,60,0)'); rim.addColorStop(0.75, 'rgba(60,0,60,0.10)'); rim.addColorStop(1, 'rgba(40,0,40,0.42)');
-      ctx.fillStyle = rim; ctx.fillRect(-R, -R, R * 2, R * 2);
-      // the wrinkles
-      this.drawCreases(b.creases, R, 1);
-      // one broad soft highlight where the light catches the dome
-      const hi = ctx.createRadialGradient(-R * 0.3, -R * 0.35, 0, -R * 0.3, -R * 0.35, R * 0.9);
-      hi.addColorStop(0, 'rgba(255,255,255,0.35)'); hi.addColorStop(0.4, 'rgba(255,255,255,0.08)'); hi.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = hi; ctx.fillRect(-R, -R, R * 2, R * 2);
-      // a thin bright arc along the lit edge
-      ctx.beginPath(); ctx.arc(0, 0, R * 0.9, Math.PI * 1.05 + b.sheen, Math.PI * 1.55 + b.sheen);
-      ctx.lineWidth = R * 0.06; ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.stroke();
-      ctx.restore();
-      ctx.lineWidth = 1.4; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.stroke();
+      if (age < 1) { const k = 1 - age; s = Math.max(0.2, 1 - k * k * Math.cos(age * 9)); }
+      else s = 1 + 0.008 * Math.sin(now / 900 + b.phase);
+      ctx.save(); ctx.translate(b.x, b.y); ctx.scale(s, s);
+      ctx.drawImage(this.dome, -S / 2, -S / 2, S, S);
       ctx.restore();
     }
+    // how many are popped, under the sheet
+    ctx.save();
+    ctx.font = '500 13px "Space Grotesk", ui-monospace, Menlo, monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = 'rgba(255,255,255,0.78)';
+    ctx.fillText(done + '  /  ' + this.bubbles.length, W / 2, y + h + 20);
+    ctx.restore();
+    setText();
   },
   popAt(p) {
-    const R = this.R * 0.98, now = performance.now();
+    const now = performance.now();
     for (const b of this.bubbles) {
       if (b.popped || now < b.born + 150) continue;
-      if (Math.hypot(p.x - b.x, p.y - b.y) > R) continue;
-      b.popped = true;
-      ripple(b.x, b.y, this.R * 1.6);
+      if (!this.hitCtx.isPointInPath(this.hitPath, p.x - b.x, p.y - b.y)) continue;
+      b.popped = true; b.poppedAt = now;
+      if (!this.photo) { b.flat = (Math.random() * 6) | 0; b.flip = Math.random() < 0.5; }   // the photo sheet keeps each bubble the way it lies
       Sound.pop(); buzz(5);
       this.pops++;
       if (this.pops % 4 === 0) newBackground();
@@ -1151,6 +1625,25 @@ document.getElementById('dropPlus').addEventListener('click', () => { dropN = Ma
 document.getElementById('dropGo').addEventListener('click', () => { Sound.init(); touched = true; if (toy === Band) { Band.drop(dropN); hideHint('band'); } });
 showDropN();
 const TOYS = { ball: Ball, spin: Spinner, wrap: Wrap, band: Band };
+// the bubble wrap's versions, one button each
+const wrapStylesEl = document.getElementById('wrapStyles');
+WRAP_STYLES.forEach((st, i) => {
+  const btn = document.createElement('button');
+  btn.innerHTML = '<i></i>' + st.name;
+  btn.style.setProperty('--dot', 'rgb(' + st.rgb.join(',') + ')');
+  btn.classList.toggle('on', i === 0);
+  btn.addEventListener('click', () => {
+    Sound.init(); Wrap.setStyle(i);
+    wrapStylesEl.querySelectorAll('button').forEach((x, k) => x.classList.toggle('on', k === i));
+  });
+  wrapStylesEl.appendChild(btn);
+});
+// choosing a fidget: the sheet of tiles shown first, and again from the dock's "All" button
+const pickerEl = document.getElementById('picker');
+pickerEl.querySelectorAll('button[data-pick]').forEach(btn => btn.addEventListener('click', () => {
+  Sound.init(); touched = true; setToy(btn.dataset.pick); pickerEl.classList.add('hide');
+}));
+document.getElementById('allToys').addEventListener('click', () => pickerEl.classList.remove('hide'));
 let toy = null;
 function setToy(name) {
   if (toy && toy.up) toy.up();
@@ -1158,7 +1651,8 @@ function setToy(name) {
   canvas.classList.remove('grabbing');
   toy.enter();
   dropperEl.classList.toggle('show', toy === Band);
-  hintEl.style.top = toy === Band ? 'calc(76px + env(safe-area-inset-top))' : '';   // the hint sits under the dropper
+  wrapStylesEl.classList.toggle('show', toy === Wrap);
+  hintEl.style.top = toy === Band || toy === Wrap ? 'calc(76px + env(safe-area-inset-top))' : '';   // the hint sits under the bar at the top
   dock.querySelectorAll('button[data-toy]').forEach(b => b.classList.toggle('on', b.dataset.toy === name));
 }
 dock.querySelectorAll('button[data-toy]').forEach(b => b.addEventListener('click', () => { Sound.init(); setToy(b.dataset.toy); }));
@@ -1213,7 +1707,12 @@ function resize() {
   live = Math.min(W, H) < 700 ? Object.assign({}, SETTINGS, SETTINGS.phone) : SETTINGS;
   // the play area ends where the dock begins
   const top = dock.getBoundingClientRect().top;
-  FLOOR = top > 100 ? top - 10 : H;
+  FLOOR = EMBED ? Math.max(160, H - embedBottom) : top > 100 ? top - 10 : H;
+  if (EMBED) {
+    if (!lavaEl && !lavaTried) { lavaTried = true; lavaSetup(); }
+    lavaResize();
+    if (!gl && (!texture || texture.key !== textureKey())) texture = makeTexture();   // only needed without the graphics card
+  }
   if (toy) toy.layout();
 }
 
@@ -1236,6 +1735,9 @@ document.addEventListener('visibilitychange', () => { last = performance.now(); 
 resize();
 setToy('ball');
 requestAnimationFrame(frame);
+// The letters are measured for the font in use, so lay everything out again once Space Grotesk has arrived.
+if (document.fonts && document.fonts.load) document.fonts.load(SETTINGS.font).then(() => { if (toy) toy.layout(); }).catch(() => {});
+tellHost({ type: 'ball:ready' });
 </script>
 </body>
 </html>

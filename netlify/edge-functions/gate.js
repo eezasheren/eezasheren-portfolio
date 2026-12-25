@@ -1,4 +1,4 @@
-// Password gate: visitors see "New site loading" until they enter the password.
+// Password gate: visitors see "Redesign in progress" until they enter the password.
 // The password is NOT in this file (the repo is public). It lives in Netlify:
 //   Project configuration > Environment variables > SITE_PASSWORD
 // Changing it there (and redeploying) signs everyone out.
@@ -60,136 +60,114 @@ export default async function gate(request) {
 // Everything is locked except the logo (used on this page) and the Ball project.
 export const config = { path: "/*", excludedPath: ["/logo.png", "/logo-small.png", "/ball", "/ball/*"] };
 
-// The page a locked-out visitor sees. It uses the portfolio's own look (blush background, glass panels,
-// Space Grotesk + Inter, slim dark button) and shows the Ball toy in a frame so there is something to play
-// with. The toy is the /ball/ page, which is left unlocked above; "?embed" gives it the site's colours.
+// The page a locked-out visitor sees. The Ball toy (/ball/?embed, left unlocked above) fills the whole page
+// as its background: no box around it, one steady wine colour with slow lava-lamp light drifting over it.
+// On top sit only the logo, two lines of text and the password field. The toy is told where that content
+// begins, so the ball's invisible floor is just above it.
 const page = (message) => `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#F6EDE9">
-<title>Eeza Sheren: new site loading</title>
+<meta name="theme-color" content="#33131D">
+<title>Eeza Sheren: redesign in progress</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Space+Grotesk:wght@500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; }
-  :root {
-    --page: #F6EDE9; --ink: #212121; --ink-2: #4A4D55; --ink-3: #5C5F68; --wine: #7A1F2E; --error: #A82E1D;
-    --glass: linear-gradient(135deg, rgba(255,255,255,.62), rgba(255,255,255,.30));
-    --glass-edge: rgba(255,255,255,.85);
-    --gap: 20px; --r: 18px;
-  }
-  html { background: var(--page); }
+  :root { --edge: 28px; --error: #FFD0C9; }
+  html { background: #33131D; }
   body {
-    min-height: 100vh; min-height: 100dvh;
-    padding: max(var(--gap), env(safe-area-inset-top)) max(var(--gap), env(safe-area-inset-right)) max(var(--gap), env(safe-area-inset-bottom)) max(var(--gap), env(safe-area-inset-left));
-    font: 16px/1.6 Inter, system-ui, sans-serif; color: var(--ink);
-    background:
-      radial-gradient(60% 50% at -6% -4%, rgba(150,70,45,.34), transparent 70%),
-      radial-gradient(48% 44% at 106% 10%, rgba(122,31,46,.28), transparent 70%),
-      radial-gradient(60% 56% at -4% 104%, rgba(74,30,58,.36), transparent 70%),
-      radial-gradient(44% 40% at 62% 112%, rgba(190,120,90,.24), transparent 70%),
-      var(--page);
-    background-attachment: fixed;
-    -webkit-font-smoothing: antialiased;
-    display: grid; gap: var(--gap);
-    grid-template-columns: clamp(340px, 34vw, 460px) minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr) auto;
-    grid-template-areas: "bar play" "intro play" "card play";
+    min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; justify-content: space-between;
+    padding: max(var(--edge), env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right)) max(var(--edge), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+    font: 15px/1.5 Inter, system-ui, sans-serif; color: #fff; -webkit-font-smoothing: antialiased;
   }
-  .bar { grid-area: bar; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 12px 0; }
-  .bar img { height: 30px; width: auto; display: block; }
-  /* Small status pill: glass, with a dot */
-  .pill {
-    display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 12px; border-radius: 100px;
-    font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap;
-    background: var(--glass); border: 1px solid var(--glass-edge);
-    -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
-    box-shadow: 0 2px 10px rgba(20,20,40,.06);
-  }
-  .pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--wine); animation: pulse 2.4s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity: .35; } }
+  /* The toy is the page's background. Empty parts of the page let the mouse or a finger through to it. */
+  #toy { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 0; }
+  .logo, .login { position: relative; z-index: 1; }
+  .logo { align-self: flex-start; height: 28px; width: auto; display: block; filter: brightness(0) invert(1); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
-  .intro { grid-area: intro; align-self: end; padding: 0 12px; }
-  h1 { font: 500 clamp(36px, 3.7vw, 54px)/1.04 "Space Grotesk", sans-serif; letter-spacing: -.04em; margin-bottom: 16px; }
-  .intro p { max-width: 36ch; color: var(--ink-2); }
-  a { color: var(--wine); font-weight: 500; text-underline-offset: 3px; }
+  .login { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px 40px; padding-top: 18px; }
+  h1 { font: 500 clamp(24px, 2.3vw, 30px)/1.1 "Space Grotesk", sans-serif; letter-spacing: -.035em; margin-bottom: 6px; }
+  .login p { color: rgba(255,255,255,.8); }
+  a { color: #fff; font-weight: 500; text-underline-offset: 3px; }
 
-  /* Password card: glass */
-  .card {
-    grid-area: card; padding: 22px 22px 14px; border-radius: var(--r);
-    background: var(--glass); border: 1px solid var(--glass-edge);
-    -webkit-backdrop-filter: blur(24px) saturate(150%); backdrop-filter: blur(24px) saturate(150%);
-    box-shadow: 0 0 0 1px rgba(20,20,40,.04), 0 14px 40px rgba(20,20,40,.08), inset 0 1px 0 rgba(255,255,255,.7);
-  }
-  label { display: block; font-size: 13px; font-weight: 500; color: var(--ink-3); margin-bottom: 8px; }
-  .row { display: flex; gap: 8px; }
-  input {
-    flex: 1; min-width: 0; height: 44px; padding: 0 16px; font: inherit; color: inherit; border-radius: 100px;
-    background: rgba(255,255,255,.78); border: 1px solid rgba(20,20,40,.16);
+  /* Password: one glass pill holding the box and the Enter button */
+  form { flex: none; width: min(100%, 290px); }
+  .field {
+    display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 4px 0 18px; border-radius: 100px;
+    background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.24);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
     transition: border-color .2s, background .2s;
   }
-  input:focus { background: #fff; border-color: var(--ink); outline: none; }
-  input[aria-invalid="true"] { border-color: var(--error); }
+  .field:hover { background: rgba(255,255,255,.14); }
+  .field:focus-within { border-color: rgba(255,255,255,.85); background: rgba(255,255,255,.14); }
+  .field.bad { border-color: var(--error); }
+  input { flex: 1; min-width: 0; height: 100%; padding: 0; font: inherit; font-size: 16px; color: #fff; background: none; border: 0; outline: none; }
+  input::placeholder { color: rgba(255,255,255,.7); opacity: 1; font-size: 14px; }
   button {
-    height: 44px; padding: 0 20px; font: 500 15px Inter, sans-serif; color: #fff; white-space: nowrap; border-radius: 100px;
-    background: linear-gradient(135deg, rgba(30,30,36,.97), rgba(14,14,18,.96)); border: 1px solid rgba(255,255,255,.14);
-    box-shadow: 0 10px 28px rgba(20,20,40,.18); cursor: pointer; transition: background .2s, transform .2s;
+    flex: none; height: 34px; padding: 0 16px; font: 500 13px Inter, sans-serif; color: #17171b; white-space: nowrap;
+    border-radius: 100px; background: #fff; border: 0; cursor: pointer; transition: background .2s, transform .2s;
   }
-  button:hover { background: linear-gradient(135deg, rgba(54,54,64,.98), rgba(30,30,36,.98)); }
+  button:hover { background: rgba(255,255,255,.86); }
   button:active { transform: translateY(1px); }
-  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-  .msg { min-height: 1.6em; margin-top: 8px; font-size: 14px; color: var(--error); }
+  button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .msg { margin: 8px 0 0 18px; font-size: 13px; color: var(--error); }
+  .msg:empty { display: none; }
 
-  /* The toy, in a glass-edged frame */
-  .play {
-    grid-area: play; position: relative; min-height: 0; border-radius: var(--r); overflow: hidden;
-    background: #3A1620; border: 1px solid var(--glass-edge);
-    box-shadow: 0 0 0 1px rgba(20,20,40,.05), 0 18px 48px rgba(40,14,24,.22);
+  /* Phones and narrow windows: the text, then the field, stacked at the bottom; the rest is play area */
+  @media (max-width: 720px) {
+    :root { --edge: 20px; }
+    .logo { height: 24px; }
+    .login { flex-direction: column; align-items: stretch; }
+    h1 { font-size: 24px; }
+    form { width: 100%; }
+    .field { height: 48px; }
+    button { height: 38px; }
   }
-  .play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
-
-  /* Tablets and phones: one column, the toy first so it is seen straight away */
-  @media (max-width: 900px) {
-    :root { --gap: 16px; }
-    body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto; grid-template-areas: "bar" "play" "intro" "card"; }
-    .bar { padding: 4px 4px 0; }
-    .bar img { height: 26px; }
-    .play { height: clamp(300px, 45vh, 520px); height: clamp(300px, 45dvh, 520px); }
-    .intro { padding: 8px 4px 0; }
-    h1 { font-size: 34px; margin-bottom: 10px; }
-    .intro p { max-width: none; font-size: 15px; }
-    .card { padding: 18px 18px 10px; }
-  }
-  @media (max-width: 420px) {
-    .row { flex-direction: column; }
-    input { flex: none; width: 100%; }
-  }
-  @media (prefers-reduced-motion: reduce) { .pill::before { animation: none; } }
 </style>
 </head>
 <body>
-  <header class="bar">
-    <img src="/logo.png" alt="Eeza Sheren">
-    <span class="pill">New site loading</span>
-  </header>
-  <main class="intro">
-    <h1>Play while it loads.</h1>
-    <p>I'm redesigning my portfolio. If I've given you a password, you can see my work now. If not, <a href="mailto:eezasheren@gmail.com">email me</a> or find me on <a href="https://www.linkedin.com/in/eeza">LinkedIn</a>.</p>
-  </main>
-  <form class="card" method="post">
-    <label for="pw">Password</label>
-    <div class="row">
-      <input id="pw" name="password" type="password" autocomplete="current-password" required aria-describedby="msg"${message ? ' aria-invalid="true" autofocus' : ""}>
-      <button type="submit">See my work</button>
+  <iframe id="toy" src="/ball/?embed" title="A ball of words to drag, throw and bounce" allow="autoplay"></iframe>
+  <img class="logo" src="/logo.png" alt="Eeza Sheren">
+  <main class="login" id="login">
+    <div>
+      <h1>Redesign in progress.</h1>
+      <p><a href="mailto:eezasheren@gmail.com">Email me</a> or find me on <a href="https://www.linkedin.com/in/eeza">LinkedIn</a> if you need access.</p>
     </div>
-    <p class="msg" id="msg" role="alert">${message}</p>
-  </form>
-  <section class="play" aria-label="A toy to play with">
-    <iframe src="/ball/?embed" title="Fidget ball: a ring of words you can drag, throw and spin" allow="autoplay"></iframe>
-  </section>
+    <form method="post">
+      <label class="sr" for="pw">Password</label>
+      <div class="field${message ? " bad" : ""}">
+        <input id="pw" name="password" type="password" placeholder="Password" autocomplete="current-password" required aria-describedby="msg"${message ? ' aria-invalid="true" autofocus' : ""}>
+        <button type="submit">Enter</button>
+      </div>
+      <p class="msg" id="msg" role="alert">${message}</p>
+    </form>
+  </main>
+  <script>
+  /* Tell the toy where this page's own content begins (its invisible floor), and take on its colour. */
+  (function () {
+    var toy = document.getElementById('toy'), login = document.getElementById('login'), meta = document.querySelector('meta[name=theme-color]');
+    function tell() {
+      var gap = Math.max(0, Math.round(window.innerHeight - login.getBoundingClientRect().top + 4));
+      try { toy.contentWindow.postMessage({ type: 'ball:inset', bottom: gap }, location.origin); } catch (err) {}
+    }
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data) return;
+      if (e.data.type === 'ball:ready') tell();
+      if (e.data.type === 'ball:bg' && /^#[0-9a-fA-F]{6}$/.test(e.data.color)) {
+        document.documentElement.style.background = e.data.color;
+        if (meta) meta.content = e.data.color;
+      }
+    });
+    toy.addEventListener('load', tell);
+    window.addEventListener('resize', tell);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(tell);
+    tell();
+  })();
+  </script>
 </body>
 </html>`;
